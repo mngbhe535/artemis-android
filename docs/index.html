@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>آرتمیس — مینی‌اپ شخصیت‌شناسی</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
   --bg:#0b0d1a;--bg2:#12152a;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);
@@ -160,8 +159,12 @@ const CFG = {
   API: "https://mn678.app.n8n.cloud/webhook/artemis-app",                       // آدرس وب‌هوک n8n، مثلاً https://mn678.app.n8n.cloud/webhook/miniapp
   BOT: "Artmistip7777gbkbot"
 };
-const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); try{tg.setHeaderColor('#0b0d1a');tg.setBackgroundColor('#0b0d1a');}catch(e){} }
+let tg = null; // v2
+window.addEventListener('error', e => { try{ const t=document.getElementById('toast'); t.textContent='خطا: '+(e.message||'ناشناخته'); t.classList.add('on'); }catch(_){} });
+const tgReady = new Promise(res => {
+  const done = () => { tg = (window.Telegram && Telegram.WebApp) || null; if (tg) { try{ tg.ready(); tg.expand(); tg.setHeaderColor('#0b0d1a'); tg.setBackgroundColor('#0b0d1a'); }catch(e){} } res(); };
+  try { const sc = document.createElement('script'); sc.src = 'https://telegram.org/js/telegram-web-app.js'; sc.onload = done; sc.onerror = done; document.head.appendChild(sc); setTimeout(done, 3500); } catch(e) { done(); }
+});
 const $ = (s,e=document)=>e.querySelector(s), $$ = (s,e=document)=>[...e.querySelectorAll(s)];
 const fa = n => String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -278,6 +281,7 @@ $('#exList').addEventListener('click',async e=>{
 
 /* ====== شروع ====== */
 (async()=>{
+  await tgReady;
   const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
   const m=await api('me'); const nm=(u&&u.first_name)||(m&&m.name)||'دوست من';
   $('#hi').textContent='سلام '+nm+' 👋';
