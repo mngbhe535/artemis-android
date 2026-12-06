@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>آرتمیس — مینی‌اپ شخصیت‌شناسی</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0b0d1a;--bg2:#12152a;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);
+  --line:rgba(255,255,255,.1);--text:#f2f3fb;--mut:#9aa0c3;
+  --a:#7c5cff;--b:#22d3ee;--c:#ff6bb5;--ok:#34d399;--warn:#fbbf24;
+  --g:linear-gradient(135deg,#7c5cff,#22d3ee);--g2:linear-gradient(135deg,#ff6bb5,#7c5cff);
+  --r:20px;--tab:68px;
+  font-family:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif;
+}
+:root[data-light]{--bg:#f4f5fb;--bg2:#fff;--card:rgba(20,20,60,.05);--card2:rgba(20,20,60,.09);--line:rgba(20,20,60,.1);--text:#161833;--mut:#5d6290}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden}
+body::before,body::after{content:"";position:fixed;width:340px;height:340px;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none}
+body::before{background:var(--a);top:-120px;right:-100px}
+body::after{background:var(--c);bottom:60px;left:-140px;opacity:.22}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;padding:18px 16px calc(var(--tab) + 28px);scroll-behavior:smooth}
+.page{display:none;animation:in .35s ease}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 10px}
+p{margin:0;color:var(--mut);font-size:13px;line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hero{background:var(--g);color:#fff;border:0;position:relative;overflow:hidden;padding:22px 18px}
+.hero p{color:rgba(255,255,255,.88)}
+.hero::after{content:"🏛";position:absolute;left:-6px;bottom:-22px;font-size:110px;opacity:.18}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;font-size:14px;color:#fff;background:var(--g);cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--card2);color:var(--text)}
+.btn.pink{background:var(--g2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--card2)}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+.chip{font-size:11px;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--mut)}
+.chip.ok{background:rgba(52,211,153,.15);color:var(--ok)}
+.bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--g);border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.list{display:flex;flex-direction:column;gap:10px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;font:inherit;font-size:13px;padding:9px 16px;border-radius:99px;background:var(--card);color:var(--mut);white-space:nowrap}
+.tabs button.on{background:var(--g);color:#fff;font-weight:700}
+nav{position:fixed;bottom:0;right:0;left:0;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:color-mix(in srgb,var(--bg2) 82%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+nav button span{font-size:22px;transition:transform .2s}
+nav button.on{color:var(--text)}nav button.on span{transform:translateY(-3px) scale(1.12)}
+nav button.on::after{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--g)}
+/* result */
+.ring{width:130px;height:130px;margin:0 auto 10px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
+.big{font-size:42px;font-weight:800;letter-spacing:4px;text-align:center;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:48vh}
+.msg{max-width:86%;padding:11px 14px;border-radius:18px;font-size:14px;line-height:1.9;white-space:pre-wrap;animation:in .25s}
+.msg.u{align-self:flex-start;background:var(--g);color:#fff;border-bottom-right-radius:6px}
+.msg.a{align-self:flex-end;background:var(--card2);border-bottom-left-radius:6px}
+.dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--mut);animation:b 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-5px);opacity:.4}}
+.compose{position:fixed;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 8px);right:12px;left:12px;display:none;gap:8px;z-index:4}
+.compose.on{display:flex}
+.compose input{flex:1;border:1px solid var(--line);background:color-mix(in srgb,var(--bg2) 90%,transparent);color:var(--text);border-radius:99px;padding:13px 18px;font:inherit;font-size:14px;outline:0}
+.compose button{width:48px;border:0;border-radius:50%;background:var(--g);color:#fff;font-size:18px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg2);border:1px solid var(--line);padding:10px 18px;border-radius:99px;font-size:13px;z-index:20;transition:transform .3s}
+.toast.on{transform:translateX(-50%)}
+.skel{height:70px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),var(--card2),var(--card));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.rec{display:flex;gap:12px}.rec .em{font-size:34px}
+.small{font-size:12px;color:var(--mut)}
+.pre{white-space:pre-wrap;font-size:13px;line-height:1.9;color:var(--text)}
+</style>
+</head>
+<body>
+<div id="app">
+<main>
+  <!-- HOME -->
+  <section class="page on" id="p-home">
+    <div class="row" style="margin-bottom:14px">
+      <div><h1 id="hi">سلام 👋</h1><p>به دنیای کهن‌الگوها و شخصیت خوش آمدی</p></div>
+      <div class="sp"></div><button class="btn ghost" id="themeBtn" style="padding:10px 12px">🌓</button>
+    </div>
+    <div class="card hero">
+      <h1 style="color:#fff">خودت را بهتر بشناس</h1>
+      <p>آزمون کهن‌الگوهای یونان و MBTI، تحلیل با هوش مصنوعی و پیشنهاد فیلم و آهنگ — همه در یک جا.</p>
+      <div style="margin-top:14px;display:flex;gap:8px"><button class="btn ghost" style="background:rgba(255,255,255,.22);color:#fff" data-go="exams">شروع آزمون</button></div>
+    </div>
+    <h2>دسترسی سریع</h2>
+    <div class="grid">
+      <div class="card tile" data-go="exams"><div class="ico">🏛</div><b>آزمون‌ها</b><p>کهن‌الگو و MBTI</p></div>
+      <div class="card tile" data-go="ai"><div class="ico">🤖</div><b>گفتگو با AI</b><p>سؤال از تایپ خودت</p></div>
+      <div class="card tile" data-go="recs"><div class="ico">🎬</div><b>پیشنهادها</b><p>فیلم، آهنگ، مکان</p></div>
+      <div class="card tile" data-go="panel"><div class="ico">💼</div><b>پنل آزمون‌گیر</b><p>نتایج و تحلیل</p></div>
+    </div>
+    <h2>آخرین نتیجه‌ی تو</h2>
+    <div id="lastRes"><div class="skel"></div></div>
+  </section>
+
+  <!-- EXAMS -->
+  <section class="page" id="p-exams">
+    <h1>آزمون‌ها</h1><p>یکی را انتخاب کن؛ آزمون داخل چت ربات انجام می‌شود و نتیجه همین‌جا ظاهر می‌شود.</p>
+    <div class="list" style="margin-top:16px">
+      <div class="card"><div class="row"><div class="ico" style="background:var(--g)">⚡</div><div><b>کهن‌الگوهای یونان</b><p>کدام خدا یا الهه‌ی یونان با تو هم‌خوان است؟</p></div></div>
+        <div class="row" style="margin-top:12px"><span class="chip">حدود ۵ دقیقه</span><div class="sp"></div><button class="btn" data-bot="start">شروع</button></div></div>
+      <div class="card"><div class="row"><div class="ico" style="background:var(--g2)">🧩</div><div><b>تست MBTI</b><p>تایپ شخصیتی ۱۶‌گانه با درصد هر بُعد</p></div></div>
+        <div class="row" style="margin-top:12px"><span class="chip">حدود ۱۰ دقیقه</span><div class="sp"></div><button class="btn pink" data-bot="mbti">شروع</button></div></div>
+      <div class="card"><div class="row"><div class="ico">🔑</div><div><b>ورود با کد آزمون</b><p>کد آزمونی که کارفرما یا مدرس داده را وارد کن</p></div></div>
+        <div class="row" style="margin-top:12px;gap:8px"><input id="codeIn" placeholder="مثلاً ABC123" style="flex:1;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:11px;font:inherit;outline:0;direction:ltr;text-align:center;letter-spacing:3px"><button class="btn ghost" id="codeGo">ورود</button></div></div>
+    </div>
+    <h2>نتیجه‌ی گرافیکی</h2>
+    <div class="card" id="resCard"><div class="skel"></div></div>
+  </section>
+
+  <!-- AI -->
+  <section class="page" id="p-ai">
+    <h1>گفتگو با هوش مصنوعی</h1><p>دربارهٔ تایپ شخصیتی، کار، روابط و تحصیل بپرس.</p>
+    <div class="chat" id="chat" style="margin-top:14px"></div>
+    <div style="height:70px"></div>
+  </section>
+
+  <!-- RECS -->
+  <section class="page" id="p-recs">
+    <h1>پیشنهادها</h1><p>بر پایهٔ تایپ شخصیتی تو</p>
+    <div class="tabs" id="recTabs" style="margin-top:14px"><button class="on" data-k="film">🎬 فیلم</button><button data-k="song">🎵 آهنگ</button><button data-k="place">📍 مکان</button></div>
+    <div class="list" id="recList"></div>
+  </section>
+
+  <!-- PANEL -->
+  <section class="page" id="p-panel">
+    <h1>پنل آزمون‌گیر</h1><p>آزمون‌های خودت، داوطلبان و تحلیل هوش مصنوعی</p>
+    <div class="grid" style="margin-top:14px" id="kpis"></div>
+    <h2>آزمون‌های من</h2>
+    <div class="list" id="exList"><div class="skel"></div></div>
+    <div id="candBox"></div>
+  </section>
+</main>
+
+<div class="compose" id="compose"><input id="cin" placeholder="پیامت را بنویس…" autocomplete="off"><button id="csend">➤</button></div>
+<nav id="nav">
+  <button data-go="home" class="on"><span>🏠</span>خانه</button>
+  <button data-go="exams"><span>🏛</span>آزمون‌ها</button>
+  <button data-go="ai"><span>🤖</span>هوش مصنوعی</button>
+  <button data-go="recs"><span>🎬</span>پیشنهاد</button>
+  <button data-go="panel"><span>💼</span>پنل</button>
+</nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== تنظیمات ====== */
+const CFG = {
+  API: "",                       // آدرس وب‌هوک n8n، مثلاً https://mn678.app.n8n.cloud/webhook/miniapp
+  BOT: "Artmistip7777gbkbot"
+};
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try{tg.setHeaderColor('#0b0d1a');tg.setBackgroundColor('#0b0d1a');}catch(e){} }
+const $ = (s,e=document)=>e.querySelector(s), $$ = (s,e=document)=>[...e.querySelectorAll(s)];
+const fa = n => String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast = t => { const e=$('#toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),2200); };
+const hap = (k='light') => { try{ tg && tg.HapticFeedback.impactOccurred(k); }catch(e){} };
+
+/* ====== لایهٔ API (با حالت نمایشی) ====== */
+const DEMO = {
+  me:{name:"دوست من"},
+  result:{kind:"mbti",type:"INFJ",dims:[{a:"درون‌گرا",b:"برون‌گرا",pa:68,pb:32},{a:"شهودی",b:"حسی",pa:74,pb:26},{a:"احساسی",b:"منطقی",pa:61,pb:39},{a:"قضاوتی",b:"ادراکی",pa:57,pb:43}],title:"مشاور"},
+  recs:{film:[{t:"Her",d:"داستانی آرام دربارهٔ تنهایی و ارتباط",e:"🎬"},{t:"Eternal Sunshine",d:"عمق احساسی و حافظه",e:"🎬"}],song:[{t:"Holocene — Bon Iver",d:"فضایی آرام و درون‌گرایانه",e:"🎵"}],place:[{t:"باغ کتاب",d:"گوشه‌ای ساکت برای خلوت",e:"📍"}]},
+  exams:[{code:"DEMO1",title:"طراح رابط کاربری",type:"hiring",done:5,started:7,avg:72},{code:"DEMO2",title:"ریاضی ۱",type:"course",done:12,started:12,avg:64}],
+  cands:{DEMO1:[{name:"سارا",pct:91,mbti:"ENFJ",level:"متخصص"},{name:"امیر",pct:74,mbti:"ISTP",level:"نیمه‌ماهر"},{name:"نگار",pct:55,mbti:"",level:"تازه‌کار"}]}
+};
+let demo = !CFG.API;
+async function api(action, data={}) {
+  if (demo) return demoApi(action,data);
+  try{
+    const r = await fetch(CFG.API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg?tg.initData:'',...data})});
+    if(!r.ok) throw new Error(r.status);
+    return await r.json();
+  }catch(e){ if(!demo){demo=true;toast('اتصال برقرار نشد؛ حالت نمایشی');} return demoApi(action,data); }
+}
+async function demoApi(a,d){
+  await new Promise(r=>setTimeout(r,500));
+  if(a==='me') return DEMO.me;
+  if(a==='result') return DEMO.result;
+  if(a==='recs') return DEMO.recs;
+  if(a==='exams') return {exams:DEMO.exams};
+  if(a==='cands') return {cands:DEMO.cands[d.code]||[]};
+  if(a==='chat') return {reply:"این پاسخ نمایشی است. وقتی مینی‌اپ به سرور وصل شود، هوش مصنوعی واقعی بر پایهٔ نتیجهٔ آزمون تو جواب می‌دهد."};
+  return {};
+}
+
+/* ====== ناوبری ====== */
+function go(p){
+  $$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===p));
+  $('#compose').classList.toggle('on',p==='ai');
+  $('main').scrollTo(0,0); hap();
+  if(p==='panel') loadPanel();
+  if(p==='recs') loadRecs();
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g) go(g.dataset.go);
+  const b=e.target.closest('[data-bot]'); if(b) openBot(b.dataset.bot);
+});
+function openBot(param){
+  const url=`https://t.me/${CFG.BOT}?start=${encodeURIComponent(param||'')}`;
+  if(tg) tg.openTelegramLink(url); else window.open(url,'_blank');
+}
+$('#codeGo').onclick=()=>{const c=$('#codeIn').value.trim(); if(!c) return toast('کد را وارد کن'); openBot('exam_'+c);};
+$('#themeBtn').onclick=()=>{document.documentElement.toggleAttribute('data-light');hap();};
+
+/* ====== نتیجه ====== */
+function radar(dims){
+  const n=dims.length, R=78, C=100, pts=dims.map((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*d.pa/100;return [C+r*Math.cos(a),C+r*Math.sin(a)]});
+  const ring=k=>dims.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return `${C+R*k*Math.cos(a)},${C+R*k*Math.sin(a)}`}).join(' ');
+  const labels=dims.map((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return `<text x="${C+(R+16)*Math.cos(a)}" y="${C+(R+16)*Math.sin(a)+4}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">${esc(d.a)}</text>`}).join('');
+  return `<svg viewBox="0 0 200 200" width="100%" style="max-width:260px;display:block;margin:auto"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+  ${[.33,.66,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="currentColor" opacity=".15"/>`).join('')}
+  <polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="url(#rg)" fill-opacity=".35" stroke="url(#rg)" stroke-width="2"/>${labels}</svg>`;
+}
+function renderResult(r){
+  if(!r||!r.type) return `<p>هنوز آزمونی انجام نداده‌ای. از بخش «آزمون‌ها» شروع کن ✨</p>`;
+  return `<div class="big">${esc(r.type)}</div><p style="text-align:center;margin-bottom:10px">${esc(r.title||'')}</p>${radar(r.dims||[])}
+   <div class="list" style="margin-top:14px">${(r.dims||[]).map(d=>`<div><div class="row small"><span>${esc(d.a)} ${fa(d.pa)}٪</span><div class="sp"></div><span>${fa(d.pb)}٪ ${esc(d.b)}</span></div><div class="bar" style="margin-top:4px"><i data-w="${d.pa}"></i></div></div>`).join('')}</div>`;
+}
+async function loadResult(){
+  const r=await api('result');
+  const html=renderResult(r);
+  $('#resCard').innerHTML=html;
+  $('#lastRes').innerHTML=r&&r.type?`<div class="card row" data-go="exams"><div class="ico" style="background:var(--g)">🧩</div><div><b>${esc(r.type)}</b><p>${esc(r.title||'')}</p></div><div class="sp"></div><span class="chip ok">مشاهده</span></div>`:`<div class="card"><p>هنوز نتیجه‌ای نداری.</p></div>`;
+  setTimeout(()=>$$('.bar>i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),80);
+}
+
+/* ====== چت ====== */
+const chat=$('#chat'); let busy=false;
+function addMsg(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d;}
+addMsg('سلام! من همراه تو هستم 🌟 هر چه دربارهٔ شخصیت، شغل و روابطت می‌خواهی بپرس.','a');
+async function send(){
+  const i=$('#cin'),t=i.value.trim(); if(!t||busy) return; i.value=''; busy=true; hap();
+  addMsg(t,'u'); const w=addMsg('','a'); w.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+  const r=await api('chat',{text:t}); w.textContent=(r&&r.reply)||'پاسخی دریافت نشد.'; busy=false;
+}
+$('#csend').onclick=send; $('#cin').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+
+/* ====== پیشنهادها ====== */
+let recData=null,recKind='film';
+async function loadRecs(){ if(!recData){ $('#recList').innerHTML='<div class="skel"></div><div class="skel"></div>'; recData=await api('recs'); } drawRecs(); }
+function drawRecs(){
+  const l=(recData&&recData[recKind])||[];
+  $('#recList').innerHTML=l.length?l.map(x=>`<div class="card rec"><div class="em">${x.e||'✨'}</div><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div></div>`).join(''):`<div class="card"><p>هنوز پیشنهادی ثبت نشده. از ربات بخواه: «معرفی فیلم».</p></div>`;
+}
+$('#recTabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; recKind=b.dataset.k; $$('#recTabs button').forEach(x=>x.classList.toggle('on',x===b)); drawRecs(); hap();};
+
+/* ====== پنل ====== */
+async function loadPanel(){
+  const r=await api('exams'), ex=(r&&r.exams)||[];
+  const done=ex.reduce((s,e)=>s+(e.done||0),0), st=ex.reduce((s,e)=>s+(e.started||0),0);
+  $('#kpis').innerHTML=[['📝',ex.length,'آزمون'],['✅',done,'تکمیل‌شده'],['⏳',Math.max(0,st-done),'در حال انجام'],['📈',ex.length?Math.round(ex.reduce((s,e)=>s+(e.avg||0),0)/ex.length):0,'میانگین ٪']]
+    .map(k=>`<div class="card"><div class="small">${k[0]} ${k[2]}</div><div style="font-size:26px;font-weight:800;margin-top:4px">${fa(k[1])}</div></div>`).join('');
+  $('#exList').innerHTML=ex.length?ex.map(e=>`<div class="card tile" data-code="${esc(e.code)}"><div class="row"><b>${esc(e.title)}</b><div class="sp"></div><span class="chip">${e.type==='hiring'?'استخدامی':'آموزشی'}</span></div><div class="row small"><span>کد: ${esc(e.code)}</span><div class="sp"></div><span>${fa(e.done||0)} نفر تکمیل کرده</span></div><div class="bar"><i data-w="${e.avg||0}"></i></div></div>`).join(''):'<div class="card"><p>هنوز آزمونی نساخته‌ای. در ربات «🏛 منوی آزمون‌ها» را بزن.</p></div>';
+  setTimeout(()=>$$('.bar>i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),80);
+}
+$('#exList').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-code]'); if(!c) return; hap();
+  const box=$('#candBox'); box.innerHTML='<h2>داوطلبان</h2><div class="skel"></div>';
+  const r=await api('cands',{code:c.dataset.code}), l=(r&&r.cands)||[];
+  box.innerHTML='<h2>داوطلبان</h2>'+(l.length?'<div class="list">'+l.map((x,i)=>`<div class="card"><div class="row"><div class="ico">${['🥇','🥈','🥉'][i]||'👤'}</div><div><b>${esc(x.name)}</b><p>${x.mbti?esc(x.mbti)+' • ':''}${esc(x.level||'')}</p></div><div class="sp"></div><b>${fa(x.pct)}٪</b></div><div class="bar" style="margin-top:10px"><i data-w="${x.pct}"></i></div>${x.analysis?`<p class="pre" style="margin-top:10px">${esc(x.analysis)}</p>`:''}</div>`).join('')+'</div>':'<div class="card"><p>هنوز کسی تمام نکرده.</p></div>');
+  setTimeout(()=>$$('.bar>i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),80);
+  box.scrollIntoView({behavior:'smooth'});
+});
+
+/* ====== شروع ====== */
+(async()=>{
+  const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+  const m=await api('me'); const nm=(u&&u.first_name)||(m&&m.name)||'دوست من';
+  $('#hi').textContent='سلام '+nm+' 👋';
+  loadResult();
+})();
+</script>
+</body>
+</html>
