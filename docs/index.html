@@ -165,8 +165,7 @@ nav button{min-height:48px}
       <div class="card tile" data-go="exams"><div class="ico">🏛</div><b>آزمون‌ها</b><p>کهن‌الگو و MBTI</p></div>
       <div class="card tile" data-go="ai"><div class="ico">🤖</div><b>گفتگو با AI</b><p>سؤال از تایپ خودت</p></div>
       <div class="card tile" data-go="recs"><div class="ico">🎬</div><b>پیشنهادها</b><p>فیلم، آهنگ، مکان</p></div>
-      <div class="card tile" data-go="panel"><div class="ico">💼</div><b>پنل آزمون‌گیر</b><p>نتایج و تحلیل</p></div>
-    </div>
+          </div>
     <h2>آخرین نتیجه‌ی تو</h2>
     <div id="lastRes"><div class="skel"></div></div>
   </section>
@@ -179,9 +178,7 @@ nav button{min-height:48px}
         <div class="row" style="margin-top:12px"><span class="chip">حدود ۵ دقیقه</span><div class="sp"></div><button class="btn" id="stG">شروع</button></div></div>
       <div class="card"><div class="row"><div class="ico" style="background:var(--g2)">🧩</div><div><b>تست MBTI</b><p>تایپ شخصیتی ۱۶‌گانه با درصد هر بُعد (۳۲ سؤال)</p></div></div>
         <div class="row" style="margin-top:12px"><span class="chip">حدود ۱۰ دقیقه</span><div class="sp"></div><button class="btn pink" id="stM">شروع</button></div></div>
-      <div class="card"><div class="row"><div class="ico">🔑</div><div><b>ورود با کد آزمون</b><p>کد آزمونی که کارفرما یا مدرس داده را وارد کن</p></div></div>
-        <div class="row" style="margin-top:12px;gap:8px"><input id="codeIn" placeholder="مثلاً ABC123" style="flex:1;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:11px;font:inherit;outline:0;direction:ltr;text-align:center;letter-spacing:3px"><button class="btn ghost" id="codeGo">ورود</button></div></div>
-    </div>
+          </div>
     <h2>نتیجه‌ی گرافیکی</h2>
     <div class="card" id="resCard"><div class="skel"></div></div>
   </section>
@@ -201,13 +198,7 @@ nav button{min-height:48px}
   </section>
 
   <!-- PANEL -->
-  <section class="page" id="p-panel">
-    <h1>پنل آزمون‌گیر</h1><p>آزمون‌های خودت، داوطلبان و تحلیل هوش مصنوعی</p>
-    <div class="grid" style="margin-top:14px" id="kpis"></div>
-    <h2>آزمون‌های من</h2>
-    <div class="list" id="exList"><div class="skel"></div></div>
-    <div id="candBox"></div>
-  </section>
+  
 
   <section class="page" id="p-test">
     <div id="testBox"></div>
@@ -220,7 +211,6 @@ nav button{min-height:48px}
   <button data-go="exams"><span>🏛</span>آزمون‌ها</button>
   <button data-go="ai"><span>🤖</span>هوش مصنوعی</button>
   <button data-go="recs"><span>🎬</span>پیشنهاد</button>
-  <button data-go="panel"><span>💼</span>پنل</button>
 </nav>
 </div>
 <div class="toast" id="toast"></div>
@@ -279,7 +269,6 @@ function go(p){
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===p));
   $('#compose').classList.toggle('on',p==='ai');
   $('main').scrollTo(0,0); hap();
-  if(p==='panel') loadPanel();
   if(p==='recs') loadRecs();
 }
 document.addEventListener('click',e=>{
@@ -290,7 +279,6 @@ function openBot(param){
   const url=`https://t.me/${CFG.BOT}?start=${encodeURIComponent(param||'')}`;
   if(tg) tg.openTelegramLink(url); else window.open(url,'_blank');
 }
-$('#codeGo').onclick=()=>{const c=$('#codeIn').value.trim(); if(!c) return toast('کد را وارد کن'); openBot('exam_'+c);};
 $('#themeBtn').onclick=()=>{document.documentElement.toggleAttribute('data-light');hap();};
 
 /* ====== نتیجه ====== */
@@ -334,25 +322,6 @@ function drawRecs(){
   $('#recList').innerHTML=l.length?l.map(x=>`<div class="card rec"><div class="em">${x.e||'✨'}</div><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div></div>`).join(''):`<div class="card"><p>هنوز پیشنهادی ثبت نشده. از ربات بخواه: «معرفی فیلم».</p></div>`;
 }
 $('#recTabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; recKind=b.dataset.k; $$('#recTabs button').forEach(x=>x.classList.toggle('on',x===b)); drawRecs(); hap();};
-
-/* ====== پنل ====== */
-async function loadPanel(){
-  const r=await api('exams'), ex=(r&&r.exams)||[];
-  const done=ex.reduce((s,e)=>s+(e.done||0),0), st=ex.reduce((s,e)=>s+(e.started||0),0);
-  $('#kpis').innerHTML=[['📝',ex.length,'آزمون'],['✅',done,'تکمیل‌شده'],['⏳',Math.max(0,st-done),'در حال انجام'],['📈',ex.length?Math.round(ex.reduce((s,e)=>s+(e.avg||0),0)/ex.length):0,'میانگین ٪']]
-    .map(k=>`<div class="card"><div class="small">${k[0]} ${k[2]}</div><div style="font-size:26px;font-weight:800;margin-top:4px">${fa(k[1])}</div></div>`).join('');
-  $('#exList').innerHTML=ex.length?ex.map(e=>`<div class="card tile" data-code="${esc(e.code)}"><div class="row"><b>${esc(e.title)}</b><div class="sp"></div><span class="chip">${e.type==='hiring'?'استخدامی':'آموزشی'}</span></div><div class="row small"><span>کد: ${esc(e.code)}</span><div class="sp"></div><span>${fa(e.done||0)} نفر تکمیل کرده</span></div><div class="bar"><i data-w="${e.avg||0}"></i></div></div>`).join(''):'<div class="card"><p>هنوز آزمونی نساخته‌ای. در ربات «🏛 منوی آزمون‌ها» را بزن.</p></div>';
-  setTimeout(()=>$$('.bar>i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),80);
-}
-$('#exList').addEventListener('click',async e=>{
-  const c=e.target.closest('[data-code]'); if(!c) return; hap();
-  const box=$('#candBox'); box.innerHTML='<h2>داوطلبان</h2><div class="skel"></div>';
-  const r=await api('cands',{code:c.dataset.code}), l=(r&&r.cands)||[];
-  box.innerHTML='<h2>داوطلبان</h2>'+(l.length?'<div class="list">'+l.map((x,i)=>`<div class="card"><div class="row"><div class="ico">${['🥇','🥈','🥉'][i]||'👤'}</div><div><b>${esc(x.name)}</b><p>${x.mbti?esc(x.mbti)+' • ':''}${esc(x.level||'')}</p></div><div class="sp"></div><b>${fa(x.pct)}٪</b></div><div class="bar" style="margin-top:10px"><i data-w="${x.pct}"></i></div>${x.analysis?`<p class="pre" style="margin-top:10px">${esc(x.analysis)}</p>`:''}</div>`).join('')+'</div>':'<div class="card"><p>هنوز کسی تمام نکرده.</p></div>');
-  setTimeout(()=>$$('.bar>i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),80);
-  box.scrollIntoView({behavior:'smooth'});
-});
-
 
 /* ====== آزمون‌های داخل مینی‌اپ ====== */
 let TT=null;
