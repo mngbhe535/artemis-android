@@ -207,6 +207,7 @@ nav button{min-height:48px}
   <section class="page" id="p-test">
     <div id="testBox"></div>
   </section>
+<p id="stat" style="text-align:center;font-size:11px;opacity:.45;margin:18px 0 90px"></p>
 </main>
 
 <div class="compose" id="compose"><input id="cin" placeholder="پیامت را بنویس…" autocomplete="off"><button id="csend">➤</button></div>
@@ -227,9 +228,52 @@ const CFG = {
 };
 let tg = null; // v2
 window.addEventListener('error', e => { try{ const t=document.getElementById('toast'); t.textContent='خطا: '+(e.message||'ناشناخته'); t.classList.add('on'); }catch(_){} });
+/* شیم داخلی: اگر telegram.org فیلتر بود، مستقیم با کلاینت تلگرام حرف می‌زنیم */
+function makeShim(){
+  const P={};
+  try{ location.hash.slice(1).split('&').forEach(kv=>{const i=kv.indexOf('=');if(i>0)P[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '));}); }catch(_){}
+  try{ if(P.tgWebAppData) sessionStorage.setItem('__tgw',JSON.stringify(P)); else { const x=sessionStorage.getItem('__tgw'); if(x) Object.assign(P,JSON.parse(x)); } }catch(_){}
+  const inTg = !!(P.tgWebAppData || window.TelegramWebviewProxy);
+  if(!inTg) return null;
+  const post=(ev,d)=>{
+    const o=JSON.stringify({eventType:ev,eventData:d||{}});
+    try{ if(window.TelegramWebviewProxy){ window.TelegramWebviewProxy.postEvent(ev,JSON.stringify(d||{})); return; } }catch(_){}
+    try{ if(window.external && window.external.notify){ window.external.notify(o); return; } }catch(_){}
+    try{ window.parent.postMessage(o,'*'); }catch(_){}
+  };
+  let user=null; try{ const q={}; (P.tgWebAppData||'').split('&').forEach(kv=>{const i=kv.indexOf('=');if(i>0)q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '));}); if(q.user) user=JSON.parse(q.user); }catch(_){}
+  const ver=P.tgWebAppVersion||'6.0';
+  const cmp=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(let i=0;i<3;i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x>y?1:-1}return 0};
+  return {
+    shim:true, initData:P.tgWebAppData||'', initDataUnsafe:{user}, version:ver, platform:P.tgWebAppPlatform||'unknown',
+    isVersionAtLeast:v=>cmp(ver,v)>=0,
+    ready:()=>post('web_app_ready'), expand:()=>post('web_app_expand'),
+    requestFullscreen:()=>post('web_app_request_fullscreen'),
+    disableVerticalSwipes:()=>post('web_app_setup_swipe_behavior',{allow_vertical_swipe:false}),
+    setHeaderColor:c=>post('web_app_set_header_color',{color:c}), setBackgroundColor:c=>post('web_app_set_background_color',{color:c}),
+    HapticFeedback:{impactOccurred:st=>post('web_app_trigger_haptic_feedback',{type:'impact',impact_style:st})},
+    openTelegramLink:u=>post('web_app_open_tg_link',{path_full:String(u).replace(/^https?:\/\/t\.me/,'')})
+  };
+}
+let tgNote='';
 const tgReady = new Promise(res => {
-  const done = () => { tg = (window.Telegram && Telegram.WebApp) || null; if (tg) { try{ tg.ready(); tg.expand(); tg.setHeaderColor('#0b0d1a'); tg.setBackgroundColor('#0b0d1a'); try{tg.disableVerticalSwipes&&tg.disableVerticalSwipes();}catch(_){} try{ if(tg.requestFullscreen && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) tg.requestFullscreen(); }catch(_){} }catch(e){} } res(); };
-  try { const sc = document.createElement('script'); sc.src = 'https://telegram.org/js/telegram-web-app.js'; sc.onload = done; sc.onerror = done; document.head.appendChild(sc); setTimeout(done, 3500); } catch(e) { done(); }
+  let fin=false;
+  const done = () => {
+    if(fin) return; fin=true;
+    tg = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) ? Telegram.WebApp : null;
+    if(!tg){ try{ tg = makeShim(); }catch(_){ tg=null; } }
+    if (tg) {
+      try{ tg.ready(); }catch(_){}
+      try{ tg.expand(); }catch(_){}
+      try{ tg.setHeaderColor('#0b0d1a'); tg.setBackgroundColor('#0b0d1a'); }catch(_){}
+      try{ tg.disableVerticalSwipes&&tg.disableVerticalSwipes(); }catch(_){}
+      try{ tg.requestFullscreen&&tg.requestFullscreen(); }catch(_){}
+      setTimeout(()=>{ try{ tg.expand(); tg.requestFullscreen&&tg.requestFullscreen(); }catch(_){} },700);
+    }
+    tgNote = 'v3 · ' + (tg ? ('تلگرام '+(tg.shim?'(داخلی) ':'')+(tg.version||'')+' · '+(tg.platform||'')) : 'خارج از تلگرام');
+    res();
+  };
+  try { const sc = document.createElement('script'); sc.src = 'https://telegram.org/js/telegram-web-app.js'; sc.onload = done; sc.onerror = done; document.head.appendChild(sc); setTimeout(done, 1800); } catch(e) { done(); }
 });
 const $ = (s,e=document)=>e.querySelector(s), $$ = (s,e=document)=>[...e.querySelectorAll(s)];
 const fa = n => String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -249,10 +293,11 @@ let demo = !CFG.API;
 async function api(action, data={}) {
   if (demo) return demoApi(action,data);
   try{
-    const r = await fetch(CFG.API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg?tg.initData:'',...data})});
+    const ac=new AbortController(); const to=setTimeout(()=>ac.abort(),action==='recs_gen'||action==='save_test'||action==='chat'?60000:15000);
+    const r = await fetch(CFG.API,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,body:JSON.stringify({action,initData:tg?tg.initData:'',...data})}); clearTimeout(to);
     if(!r.ok) throw new Error(r.status);
     return await r.json();
-  }catch(e){ if(!demo){demo=true;toast('اتصال برقرار نشد؛ حالت نمایشی');} return demoApi(action,data); }
+  }catch(e){ toast('اتصال به سرور برقرار نشد؛ نتیجه‌ی نمایشی است'); return demoApi(action,data); }
 }
 async function demoApi(a,d){
   await new Promise(r=>setTimeout(r,500));
@@ -471,9 +516,10 @@ document.addEventListener('click',e=>{ if(e.target.closest('#stG')) openTest('g'
 (async()=>{
   await tgReady;
   const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-  const m=await api('me'); const nm=(u&&u.first_name)||(m&&m.name)||'دوست من';
-  $('#hi').textContent='سلام '+nm+' 👋';
+  $('#hi').textContent='سلام '+((u&&u.first_name)||'دوست من')+' 👋';
+  const st=document.getElementById('stat'); if(st) st.textContent=tgNote;
   loadResult();
+  api('me').then(m=>{ if(m&&m.name&&!(u&&u.first_name)) $('#hi').textContent='سلام '+m.name+' 👋'; });
 })();
 </script>
 </body>
