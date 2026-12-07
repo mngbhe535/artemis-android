@@ -144,6 +144,10 @@ nav button{min-height:48px}
 @media (max-height:520px) and (orientation:landscape){
   :root{--tab:56px} nav button{font-size:10px} nav button span{font-size:18px}
 }
+.heart{flex:0 0 auto;align-self:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:22px;line-height:1;cursor:pointer;transition:transform .15s}
+.heart:active{transform:scale(.85)}
+.heart.on{color:#ff4d8d;border-color:rgba(255,77,141,.5);background:rgba(255,77,141,.14);animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.25)}}
 </style>
 </head>
 <body>
@@ -193,7 +197,7 @@ nav button{min-height:48px}
   <!-- RECS -->
   <section class="page" id="p-recs">
     <h1>پیشنهادها</h1><p>بر پایهٔ تایپ شخصیتی تو</p>
-    <div class="tabs" id="recTabs" style="margin-top:14px"><button class="on" data-k="film">🎬 فیلم</button><button data-k="song">🎵 آهنگ</button><button data-k="place">📍 مکان</button></div>
+    <div class="tabs" id="recTabs" style="margin-top:14px"><button class="on" data-k="film">🎬 فیلم</button><button data-k="song">🎵 آهنگ</button><button data-k="place">📍 مکان</button><button data-k="fav">❤️ مورد علاقه</button></div>
     <div class="list" id="recList"></div>
   </section>
 
@@ -254,7 +258,9 @@ async function demoApi(a,d){
   await new Promise(r=>setTimeout(r,500));
   if(a==='me') return DEMO.me;
   if(a==='result') return DEMO.result;
-  if(a==='recs') return DEMO.recs;
+  if(a==='recs') return Object.assign({},DEMO.recs,{favs:DEMO.favs||[],hasTest:true});
+  if(a==='recs_gen') return {items:(DEMO.recs[d.kind]||[])};
+  if(a==='fav_toggle'){ DEMO.favs=DEMO.favs||[]; const id=d.kind+'|'+d.t,i=DEMO.favs.findIndex(x=>x.id===id); if(i>=0)DEMO.favs.splice(i,1); else DEMO.favs.push({id,kind:d.kind,t:d.t,d:d.d}); return {favs:DEMO.favs}; }
   if(a==='exams') return {exams:DEMO.exams};
   if(a==='cands') return {cands:DEMO.cands[d.code]||[]};
   if(a==='save_test') return {analysis:'🎭 تایپ شما: نمونه\nاین تحلیل نمایشی است؛ با اتصال سرور، تحلیل واقعی هوش مصنوعی اینجا نمایش داده می‌شود.\n✅ نقاط قوت: ...\n⚠️ نقاط ضعف: ...'};
@@ -315,13 +321,45 @@ async function send(){
 $('#csend').onclick=send; $('#cin').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 
 /* ====== پیشنهادها ====== */
-let recData=null,recKind='film';
-async function loadRecs(){ if(!recData){ $('#recList').innerHTML='<div class="skel"></div><div class="skel"></div>'; recData=await api('recs'); } drawRecs(); }
-function drawRecs(){
-  const l=(recData&&recData[recKind])||[];
-  $('#recList').innerHTML=l.length?l.map(x=>`<div class="card rec"><div class="em">${x.e||'✨'}</div><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div></div>`).join(''):`<div class="card"><p>هنوز پیشنهادی ثبت نشده. از ربات بخواه: «معرفی فیلم».</p></div>`;
+let recData=null,recKind='film',favs=[],recBusy=false;
+const EM={film:'🎬',song:'🎵',place:'📍'};
+const isFav=(k,t)=>favs.some(f=>f.id===k+'|'+t);
+async function loadRecs(){
+  if(!recData){ $('#recList').innerHTML='<div class="skel"></div><div class="skel"></div>'; const r=await api('recs'); recData=r||{}; favs=recData.favs||[]; }
+  drawRecs();
+  if(recKind!=='fav' && !(recData[recKind]||[]).length && recData.hasTest!==false) genRecs(recKind);
 }
-$('#recTabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; recKind=b.dataset.k; $$('#recTabs button').forEach(x=>x.classList.toggle('on',x===b)); drawRecs(); hap();};
+function card(k,x){const f=isFav(k,x.t);return `<div class="card rec"><div class="em">${EM[k]||'✨'}</div><div class="sp"><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><button class="heart${f?' on':''}" data-k="${k}" data-t="${esc(x.t)}" data-d="${esc(x.d)}" aria-label="علاقه‌مندی">${f?'♥':'♡'}</button></div>`;}
+function drawRecs(){
+  const box=$('#recList');
+  if(recKind==='fav'){
+    box.innerHTML=favs.length?favs.slice().reverse().map(x=>card(x.kind,x)).join(''):'<div class="card"><p>هنوز چیزی را به علاقه‌مندی‌ها اضافه نکرده‌ای. روی ♡ کنار هر پیشنهاد بزن.</p></div>';
+    return;
+  }
+  const l=(recData&&recData[recKind])||[];
+  if(recData&&recData.hasTest===false&&!l.length){ box.innerHTML='<div class="card"><p>برای دریافت پیشنهاد، اول یکی از آزمون‌ها را انجام بده ✨</p><div style="margin-top:12px"><button class="btn" data-go="exams">رفتن به آزمون‌ها</button></div></div>'; return; }
+  box.innerHTML=l.map(x=>card(recKind,x)).join('')+(l.length||recBusy?'':'')+(recBusy?'<div class="skel"></div>':`<button class="btn ghost" id="moreRec" style="margin-top:4px">🔄 پیشنهاد تازه</button>`);
+  const m=$('#moreRec'); if(m) m.onclick=()=>genRecs(recKind);
+}
+async function genRecs(kind){
+  if(recBusy) return; recBusy=true; drawRecs();
+  const r=await api('recs_gen',{kind});
+  recBusy=false;
+  if(r&&r.needTest){ recData.hasTest=false; }
+  else if(r&&r.items&&r.items.length){ recData[kind]=r.items; }
+  else toast('پیشنهاد دریافت نشد؛ دوباره امتحان کن');
+  if(recKind===kind||recKind==='fav') drawRecs();
+}
+$('#recTabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; recKind=b.dataset.k; $$('#recTabs button').forEach(x=>x.classList.toggle('on',x===b)); hap(); loadRecs();};
+$('#recList').addEventListener('click',async e=>{
+  const h=e.target.closest('.heart'); if(!h) return;
+  const k=h.dataset.k,t=h.dataset.t,d=h.dataset.d; hap();
+  const was=isFav(k,t);
+  if(was) favs=favs.filter(f=>f.id!==k+'|'+t); else favs.push({id:k+'|'+t,kind:k,t,d});
+  drawRecs();
+  const r=await api('fav_toggle',{kind:k,t,d});
+  if(r&&r.favs){ favs=r.favs; drawRecs(); }
+});
 
 /* ====== آزمون‌های داخل مینی‌اپ ====== */
 let TT=null;
