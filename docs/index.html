@@ -185,6 +185,7 @@ nav button{min-height:48px}
     <div class="grid">
       <div class="card tile" data-go="exams"><div class="ico">🏛</div><b>آزمون‌ها</b><p>کهن‌الگو و MBTI</p></div>
       <div class="card tile" data-go="ai"><div class="ico">🤖</div><b>گفتگو با AI</b><p>سؤال از تایپ خودت</p></div>
+      <div class="card tile" data-go="compat"><div class="ico">💞</div><b>سازگاری</b><p>دوستانه و عاشقانه</p></div>
       <div class="card tile" data-go="recs"><div class="ico">🎬</div><b>پیشنهادها</b><p>فیلم، آهنگ، مکان</p></div>
           </div>
     <h2>آخرین نتیجه‌ی تو</h2>
@@ -213,6 +214,11 @@ nav button{min-height:48px}
     <div style="height:70px"></div>
   </section>
 
+  <section class="page" id="p-compat">
+    <h1>سازگاری 💞</h1><p>با دوستان یا همدلت آزمون بده و سازگاری شخصیتی‌تان را ببین.</p>
+    <div id="cBox" style="margin-top:14px"></div>
+  </section>
+
   <!-- RECS -->
   <section class="page" id="p-recs">
     <h1>پیشنهادها</h1><p>بر پایهٔ تایپ شخصیتی تو</p>
@@ -233,6 +239,7 @@ nav button{min-height:48px}
   <button data-go="home" class="on"><span>🏠</span>خانه</button>
   <button data-go="exams"><span>🏛</span>آزمون‌ها</button>
   <button data-go="ai"><span>🤖</span>هوش مصنوعی</button>
+  <button data-go="compat"><span>💞</span>سازگاری</button>
   <button data-go="recs"><span>🎬</span>پیشنهاد</button>
 </nav>
 </div>
@@ -314,7 +321,7 @@ let demo = !CFG.API;
 async function api(action, data={}) {
   if (demo) return demoApi(action,data);
   try{
-    const ac=new AbortController(); const to=setTimeout(()=>ac.abort(),action==='recs_gen'||action==='save_test'||action==='chat'?60000:15000);
+    const ac=new AbortController(); const to=setTimeout(()=>ac.abort(),action==='recs_gen'||action==='save_test'||action==='chat'||action==='room_gen'||action==='voice'?60000:15000);
     const r = await fetch(CFG.API,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,body:JSON.stringify({action,initData:tg?tg.initData:'',...data})}); clearTimeout(to);
     if(!r.ok) throw new Error(r.status);
     return await r.json();
@@ -327,6 +334,7 @@ async function demoApi(a,d){
   if(a==='recs') return Object.assign({},DEMO.recs,{favs:DEMO.favs||[],hasTest:true});
   if(a==='recs_gen') return {items:(DEMO.recs[d.kind]||[])};
   if(a==='fav_toggle'){ DEMO.favs=DEMO.favs||[]; const id=d.kind+'|'+d.t,i=DEMO.favs.findIndex(x=>x.id===id); if(i>=0)DEMO.favs.splice(i,1); else DEMO.favs.push({id,kind:d.kind,t:d.t,d:d.d}); return {favs:DEMO.favs}; }
+  if(a==='room_list') return {rooms:[]};
   if(a==='exams') return {exams:DEMO.exams};
   if(a==='cands') return {cands:DEMO.cands[d.code]||[]};
   if(a==='save_test') return {analysis:'🎭 تایپ شما: نمونه\nاین تحلیل نمایشی است؛ با اتصال سرور، تحلیل واقعی هوش مصنوعی اینجا نمایش داده می‌شود.\n✅ نقاط قوت: ...\n⚠️ نقاط ضعف: ...'};
@@ -342,6 +350,7 @@ function go(p){
   $('#compose').classList.toggle('on',p==='ai');
   $('main').scrollTo(0,0); hap();
   if(p==='recs') loadRecs();
+  if(p==='compat'){ if(cRoom) openRoom(cRoom); else compatHome(); }
 }
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]'); if(g) go(g.dataset.go);
@@ -395,6 +404,82 @@ function drawThemes(){
 }
 $('#themes').onclick=e=>{const b=e.target.closest('button[data-t]'); if(!b) return; curT=b.dataset.t; document.documentElement.dataset.t=curT; try{localStorage.setItem('artemis_theme',curT);}catch(_){} try{ tg&&tg.setHeaderColor(THEMES[curT][3]); tg&&tg.setBackgroundColor(THEMES[curT][3]); }catch(_){} drawThemes(); hap(); toast('تم «'+THEMES[curT][0]+'» اعمال شد');};
 drawThemes();
+
+
+/* ====== سازگاری ====== */
+let cRoom=null,cMode='friend',cTest='m',cN=3,compatRoom=null;
+const MODEN={friend:'👥 دوستانه',love:'💕 عاشقانه'}, TESTN={m:'MBTI',g:'کهن‌الگوهای یونان'};
+const roomLink=c=>`https://t.me/${CFG.BOT}?startapp=room_${c}`;
+const cbox=()=>$('#cBox');
+function cCopy(t){ try{ navigator.clipboard.writeText(t).then(()=>toast('کپی شد ✅'),()=>cCopy2(t)); }catch(_){ cCopy2(t); } }
+function cCopy2(t){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');toast('کپی شد ✅');}catch(_){toast('کپی نشد');} a.remove(); }
+async function compatHome(){
+  cRoom=null;
+  cbox().innerHTML=`<div class="card"><b>✨ ساخت دعوت جدید</b>
+    <div class="tabs" id="cMode" style="margin-top:12px"><button data-m="friend" class="${cMode==='friend'?'on':''}">👥 دوستانه</button><button data-m="love" class="${cMode==='love'?'on':''}">💕 عاشقانه</button></div>
+    ${cMode==='friend'?`<div class="row" style="margin-top:14px"><span>تعداد دوستان (با خودت)</span><div class="sp"></div><button class="btn ghost" id="cMinus" style="padding:6px 14px">−</button><b style="min-width:30px;text-align:center">${fa(cN)}</b><button class="btn ghost" id="cPlus" style="padding:6px 14px">+</button></div>`:`<p style="margin-top:12px">عاشقانه برای دو نفر است: تو و همدلت.</p>`}
+    <div class="tabs" id="cTest" style="margin-top:14px"><button data-t="m" class="${cTest==='m'?'on':''}">🧩 MBTI</button><button data-t="g" class="${cTest==='g'?'on':''}">🏛 کهن‌الگو</button></div>
+    <button class="btn" id="cCreate" style="width:100%;margin-top:16px">ساخت لینک دعوت</button></div>
+   <div class="card" style="margin-top:12px"><b>🔑 ورود با کد دعوت</b><div class="row" style="margin-top:10px;gap:8px"><input id="cCode" placeholder="مثلاً K7M2QX" maxlength="8" style="flex:1;border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:12px;padding:11px 14px;font:inherit;text-transform:uppercase;outline:0"><button class="btn" id="cJoin">ورود</button></div></div>
+   <h2>گروه‌های من</h2><div id="cList"><div class="skel"></div></div>`;
+  const r=await api('room_list'); const L=(r&&r.rooms)||[];
+  const el=$('#cList'); if(!el) return;
+  el.innerHTML=L.length?L.map(x=>`<div class="card row" data-room="${x.code}" style="margin-bottom:8px;cursor:pointer"><div class="ico" style="background:var(--g)">${x.mode==='love'?'💕':'👥'}</div><div><b>${MODEN[x.mode]} · ${TESTN[x.test]}</b><p>کد ${x.code} · ${fa(x.count)} از ${fa(x.n)} نفر</p></div><div class="sp"></div>${x.done?'<span class="chip ok">تحلیل دارد</span>':''}</div>`).join(''):'<div class="card"><p>هنوز گروهی نساخته‌ای یا عضو نشده‌ای.</p></div>';
+}
+async function openRoom(code,quiet){
+  cRoom=code; if(!quiet) cbox().innerHTML='<div class="skel"></div><div class="skel" style="margin-top:10px"></div>';
+  let r=await api('room_get',{code});
+  if(r&&r.error==='notmember') r=await api('room_join',{code});
+  if(!r||!r.room){ cRoom=null; toast(r&&r.error==='full'?'ظرفیت این گروه پر است':r&&r.error==='notfound'?'کدی با این مشخصات پیدا نشد':'اتصال به سرور برقرار نشد'); compatHome(); return; }
+  drawRoom(r.room);
+}
+function drawRoom(R){
+  const me=R.members.find(m=>m.me); const link=roomLink(R.code); const empty=Math.max(0,R.n-R.members.length);
+  cbox().innerHTML=`<button class="btn ghost" id="cBack" style="margin-bottom:12px">→ بازگشت</button>
+   <div class="card"><h1 style="font-size:19px">${MODEN[R.mode]} · ${TESTN[R.test]}</h1><p>${fa(R.members.length)} از ${fa(R.n)} نفر وارد شده‌اند</p>
+   <div class="list" style="margin-top:12px">${R.members.map(m=>`<div class="row"><div class="ico" style="width:36px;height:36px;font-size:16px">${m.has?'✅':'⏳'}</div><div><b>${esc(m.name)}${m.me?' (تو)':''}${m.owner?' 👑':''}</b><p>${m.has?esc(m.type):'منتظر آزمون'}</p></div></div>`).join('')}${Array.from({length:empty}).map(()=>`<div class="row" style="opacity:.5"><div class="ico" style="width:36px;height:36px;font-size:16px">➕</div><p>جای خالی</p></div>`).join('')}</div></div>
+   ${empty?`<div class="card" style="margin-top:12px"><b>📨 دعوت دوستان</b><p>کد: <b style="letter-spacing:2px;color:var(--text)">${R.code}</b></p><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn" id="cShare">ارسال لینک در تلگرام</button><button class="btn ghost" id="cCopy">کپی لینک</button><button class="btn ghost" id="cCopyC">کپی کد</button></div><p style="margin-top:8px;font-size:11px">اگر لینک مینی‌اپ را باز نکرد، دوستت مینی‌اپ را باز کند و در همین بخش کد را وارد کند.</p></div>`:''}
+   <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
+     ${me&&!me.has?`<button class="btn" id="cTake" style="flex:1">🧪 آزمون ${TESTN[R.test]} را بده</button>`:''}
+     ${R.ready?`<button class="btn" id="cGen" style="flex:1">${R.an?'🔄 تحلیل دوباره':'✨ تحلیل سازگاری'}</button>`:''}
+     <button class="btn ghost" id="cRef">🔄 به‌روزرسانی</button></div>
+   ${!R.ready?`<p style="margin-top:10px">وقتی حداقل دو نفر آزمون را کامل کنند، دکمه‌ی تحلیل سازگاری فعال می‌شود.</p>`:''}
+   <div id="cAn" style="margin-top:14px">${R.an?`<h2>تحلیل سازگاری</h2>${sections(R.an)}`:''}</div>
+   <p style="margin-top:12px;font-size:11px">با ورود به گروه، نام و نتیجه‌ی آزمونت برای اعضای همین گروه دیده می‌شود. این تحلیل سرگرمی و خودشناسی است.</p>`;
+  cbox()._R=R;
+}
+async function cGen(force){
+  const R=cbox()._R; const an=$('#cAn'); an.innerHTML='<div class="card row"><span class="dots"><i></i><i></i><i></i></span><p>در حال تحلیل سازگاری…</p></div>';
+  const r=await api('room_gen',{code:R.code,force:force?1:0});
+  if(r&&r.analysis){ await openRoom(R.code,true); return; }
+  if(r&&r.room){ drawRoom(r.room); return; }
+  an.innerHTML='<div class="card"><p>تحلیل فعلاً در دسترس نیست؛ کمی بعد دوباره امتحان کن.</p></div>';
+}
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('#p-compat'); if(!c) return; const t=e.target;
+  const q=s=>t.closest(s);
+  if(q('#cMode button')){ cMode=q('#cMode button').dataset.m; hap(); return compatHome(); }
+  if(q('#cTest button')){ cTest=q('#cTest button').dataset.t; hap(); return compatHome(); }
+  if(q('#cPlus')){ cN=Math.min(8,cN+1); return compatHome(); }
+  if(q('#cMinus')){ cN=Math.max(2,cN-1); return compatHome(); }
+  if(q('#cCreate')){ const b=q('#cCreate'); b.disabled=true; const r=await api('room_create',{mode:cMode,test:cTest,n:cN}); if(r&&r.room){ hap('medium'); cRoom=r.room.code; drawRoom(r.room); } else { b.disabled=false; toast(r&&r.error==='limit'?'سقف گروه‌ها پر شده':'ساخت گروه ناموفق بود'); } return; }
+  if(q('#cJoin')){ const v=($('#cCode').value||'').trim().toUpperCase(); if(v.length<4) return toast('کد را وارد کن'); return openRoom(v); }
+  if(q('[data-room]')) return openRoom(q('[data-room]').dataset.room);
+  if(q('#cBack')) return compatHome();
+  if(q('#cRef')) return openRoom(cRoom);
+  if(q('#cGen')) return cGen(!!cbox()._R.an);
+  if(q('#cCopy')) return cCopy(roomLink(cbox()._R.code));
+  if(q('#cCopyC')) return cCopy(cbox()._R.code);
+  if(q('#cShare')){ const R=cbox()._R; const l=roomLink(R.code); const txt=(R.mode==='love'?'💕 بیا سازگاری عاشقانه‌مون رو با آزمون شخصیت ببینیم!':'👥 بیا با هم آزمون شخصیت بدیم و سازگاری گروهمون رو ببینیم!')+'\nکد: '+R.code; const u='https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent(txt); if(tg&&tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u,'_blank'); return; }
+  if(q('#cTake')){ compatRoom=cbox()._R.code; return openTest(cbox()._R.test); }
+});
+function getStartParam(){
+  try{ if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param) return tg.initDataUnsafe.start_param; }catch(_){}
+  try{ const m=String((tg&&tg.initData)||'').match(/(?:^|&)start_param=([^&]*)/); if(m) return decodeURIComponent(m[1]); }catch(_){}
+  try{ const m=location.hash.match(/tgWebAppStartParam=([^&]*)/); if(m) return decodeURIComponent(m[1]); }catch(_){}
+  try{ const m=location.search.match(/[?&]startapp=([^&]*)/); if(m) return decodeURIComponent(m[1]); }catch(_){}
+  return '';
+}
 
 /* ====== ضبط صدا ====== */
 let rec=null,recChunks=[],recTimer=null;
@@ -493,7 +578,7 @@ async function openTest(kind){
     $$('[data-gd]',tbox()).forEach(b=>b.onclick=()=>beginTest('g',b.dataset.gd));
   } else beginTest('m');
 }
-function exitTest(){ TT=null; pageTest(false); }
+function exitTest(){ TT=null; compatRoom=null; pageTest(false); }
 const DIMS=[['E','I'],['S','N'],['T','F'],['J','P']];
 const PN={E:'برون‌گرا',I:'درون‌گرا',S:'حسی',N:'شهودی',T:'منطقی',F:'احساسی',J:'منظم',P:'انعطاف‌پذیر'};
 function beginTest(kind,gender){
@@ -562,7 +647,7 @@ async function finishTest(){
   tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><h1>نتیجه‌ی آزمون 🎉</h1></div><div class="card">${head}${viz}</div>
    <h2>تحلیل هوش مصنوعی</h2><div id="anBox"><div class="card row"><span class="dots"><i></i><i></i><i></i></span><p>در حال نوشتن تحلیل شخصیت…</p></div></div>
    <div class="row" style="margin-top:16px;gap:8px"><button class="btn" data-go="ai" style="flex:1">💬 گفتگو درباره‌ی نتیجه</button><button class="btn ghost" id="tdone">بستن</button></div>`;
-  $('#tx').onclick=$('#tdone').onclick=()=>{exitTest();loadResult();};
+  $('#tx').onclick=$('#tdone').onclick=()=>{const c=compatRoom; exitTest();loadResult(); if(c){ cRoom=c; go('compat'); }};
   setTimeout(()=>$$('.bar>i[data-w]',tbox()).forEach(i=>i.style.width=i.dataset.w+'%'),80);
   const payload=res.kind==='g'?{kind:'g',gender:res.gender,dom:res.dom,rows:res.rows.map(r=>({n:r.n,en:r.en,p:+r.p.toFixed(1)}))}:{kind:'m',type:res.type,dims:res.dims};
   const r=await api('save_test',payload);
@@ -578,6 +663,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('#stG')) openTest('g'
   $('#hi').textContent='سلام '+((u&&u.first_name)||'دوست من')+' 👋';
   const st=document.getElementById('stat'); if(st) st.textContent=tgNote;
   loadResult();
+  const sp=getStartParam(); if(/^room_[A-Za-z0-9]{4,8}$/.test(sp)){ cRoom=sp.slice(5).toUpperCase(); go('compat'); }
   api('me').then(m=>{ if(m&&m.name&&!(u&&u.first_name)) $('#hi').textContent='سلام '+m.name+' 👋'; });
 })();
 </script>
