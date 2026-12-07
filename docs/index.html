@@ -76,6 +76,25 @@ nav button.on::after{content:"";position:absolute;top:0;width:28px;height:3px;bo
 .rec{display:flex;gap:12px}.rec .em{font-size:34px}
 .small{font-size:12px;color:var(--mut)}
 .pre{white-space:pre-wrap;font-size:13px;line-height:1.9;color:var(--text)}
+
+body.testing nav{display:none}
+body.testing main{padding-bottom:30px}
+.thead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.xbtn{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);color:var(--text);font-size:18px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:right;width:100%;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:14px;font:inherit;font-size:14px;line-height:1.8;cursor:pointer;transition:all .15s}
+.opt:active{transform:scale(.98)}
+.opt.sel{border-color:var(--a);background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,211,238,.18))}
+.opt .let{flex:0 0 28px;height:28px;border-radius:9px;background:var(--card2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.opt.sel .let{background:var(--g);color:#fff}
+.qtxt{font-size:17px;font-weight:700;line-height:1.9;margin:6px 0 16px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.scale button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:12px 2px;font:inherit;font-size:11px;line-height:1.5}
+.scale button.sel{background:var(--g);border-color:transparent;color:#fff;font-weight:700}
+.ab{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.9;margin-bottom:8px}
+.ab b{display:block;font-size:11px;color:var(--mut);margin-bottom:2px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.sec h3{margin:0 0 6px;font-size:15px}
+.ctr{text-align:center}
 </style>
 </head>
 <body>
@@ -105,12 +124,12 @@ nav button.on::after{content:"";position:absolute;top:0;width:28px;height:3px;bo
 
   <!-- EXAMS -->
   <section class="page" id="p-exams">
-    <h1>آزمون‌ها</h1><p>یکی را انتخاب کن؛ آزمون داخل چت ربات انجام می‌شود و نتیجه همین‌جا ظاهر می‌شود.</p>
+    <h1>آزمون‌ها</h1><p>یکی را انتخاب کن؛ آزمون همین‌جا انجام می‌شود و نتیجه و تحلیل هوش مصنوعی ذخیره می‌شود.</p>
     <div class="list" style="margin-top:16px">
       <div class="card"><div class="row"><div class="ico" style="background:var(--g)">⚡</div><div><b>کهن‌الگوهای یونان</b><p>کدام خدا یا الهه‌ی یونان با تو هم‌خوان است؟</p></div></div>
-        <div class="row" style="margin-top:12px"><span class="chip">حدود ۵ دقیقه</span><div class="sp"></div><button class="btn" data-bot="start">شروع</button></div></div>
-      <div class="card"><div class="row"><div class="ico" style="background:var(--g2)">🧩</div><div><b>تست MBTI</b><p>تایپ شخصیتی ۱۶‌گانه با درصد هر بُعد</p></div></div>
-        <div class="row" style="margin-top:12px"><span class="chip">حدود ۱۰ دقیقه</span><div class="sp"></div><button class="btn pink" data-bot="mbti">شروع</button></div></div>
+        <div class="row" style="margin-top:12px"><span class="chip">حدود ۵ دقیقه</span><div class="sp"></div><button class="btn" id="stG">شروع</button></div></div>
+      <div class="card"><div class="row"><div class="ico" style="background:var(--g2)">🧩</div><div><b>تست MBTI</b><p>تایپ شخصیتی ۱۶‌گانه با درصد هر بُعد (۳۲ سؤال)</p></div></div>
+        <div class="row" style="margin-top:12px"><span class="chip">حدود ۱۰ دقیقه</span><div class="sp"></div><button class="btn pink" id="stM">شروع</button></div></div>
       <div class="card"><div class="row"><div class="ico">🔑</div><div><b>ورود با کد آزمون</b><p>کد آزمونی که کارفرما یا مدرس داده را وارد کن</p></div></div>
         <div class="row" style="margin-top:12px;gap:8px"><input id="codeIn" placeholder="مثلاً ABC123" style="flex:1;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:11px;font:inherit;outline:0;direction:ltr;text-align:center;letter-spacing:3px"><button class="btn ghost" id="codeGo">ورود</button></div></div>
     </div>
@@ -139,6 +158,10 @@ nav button.on::after{content:"";position:absolute;top:0;width:28px;height:3px;bo
     <h2>آزمون‌های من</h2>
     <div class="list" id="exList"><div class="skel"></div></div>
     <div id="candBox"></div>
+  </section>
+
+  <section class="page" id="p-test">
+    <div id="testBox"></div>
   </section>
 </main>
 
@@ -195,12 +218,14 @@ async function demoApi(a,d){
   if(a==='recs') return DEMO.recs;
   if(a==='exams') return {exams:DEMO.exams};
   if(a==='cands') return {cands:DEMO.cands[d.code]||[]};
+  if(a==='save_test') return {analysis:'🎭 تایپ شما: نمونه\nاین تحلیل نمایشی است؛ با اتصال سرور، تحلیل واقعی هوش مصنوعی اینجا نمایش داده می‌شود.\n✅ نقاط قوت: ...\n⚠️ نقاط ضعف: ...'};
   if(a==='chat') return {reply:"این پاسخ نمایشی است. وقتی مینی‌اپ به سرور وصل شود، هوش مصنوعی واقعی بر پایهٔ نتیجهٔ آزمون تو جواب می‌دهد."};
   return {};
 }
 
 /* ====== ناوبری ====== */
 function go(p){
+  document.body.classList.remove('testing');
   $$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===p));
   $('#compose').classList.toggle('on',p==='ai');
@@ -278,6 +303,110 @@ $('#exList').addEventListener('click',async e=>{
   setTimeout(()=>$$('.bar>i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),80);
   box.scrollIntoView({behavior:'smooth'});
 });
+
+
+/* ====== آزمون‌های داخل مینی‌اپ ====== */
+let TT=null;
+function loadTests(){
+  return new Promise((res,rej)=>{
+    if(window.TESTS) return res();
+    const sc=document.createElement('script'); sc.src='tests.js?v=1'; sc.onload=res; sc.onerror=()=>rej(new Error('tests'));
+    document.head.appendChild(sc);
+  });
+}
+const tbox=()=>$('#testBox');
+function pageTest(on){
+  document.body.classList.toggle('testing',on);
+  $$('.page').forEach(e=>e.classList.toggle('on',on?e.id==='p-test':e.id==='p-exams'));
+  $('#compose').classList.remove('on');
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==='exams'));
+  $('main').scrollTo(0,0);
+}
+async function openTest(kind){
+  try{ await loadTests(); }catch(e){ return toast('بارگذاری سؤال‌ها ممکن نشد'); }
+  hap();
+  if(kind==='g'){
+    pageTest(true);
+    tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><div><h1>کهن‌الگوهای یونان</h1><p>برای انتخاب بانک سؤال، جنسیت را مشخص کن</p></div></div>
+    <div class="list"><button class="opt" data-gd="M"><span class="let">👨</span><span>مرد — «خدایان درون مرد»</span></button><button class="opt" data-gd="F"><span class="let">👩</span><span>زن — «الهه‌های درون زن»</span></button></div>`;
+    $('#tx').onclick=exitTest;
+    $$('[data-gd]',tbox()).forEach(b=>b.onclick=()=>beginTest('g',b.dataset.gd));
+  } else beginTest('m');
+}
+function exitTest(){ TT=null; pageTest(false); }
+const DIMS=[['E','I'],['S','N'],['T','F'],['J','P']];
+const PN={E:'برون‌گرا',I:'درون‌گرا',S:'حسی',N:'شهودی',T:'منطقی',F:'احساسی',J:'منظم',P:'انعطاف‌پذیر'};
+function beginTest(kind,gender){
+  if(kind==='g'){ const qs=TESTS.g[gender]; TT={kind,gender,i:0,a:[],qs}; }
+  else { TT={kind,i:0,a:[],qs:TESTS.mbti.map(r=>({d:r[0],a:r[1],b:r[2],lp:r[3]}))}; }
+  pageTest(true); renderQ();
+}
+function renderQ(){
+  const t=TT,n=t.qs.length,q=t.qs[t.i],sel=t.a[t.i], pct=Math.round(t.i/n*100);
+  let body='';
+  if(t.kind==='g'){
+    body=`<div class="qtxt">${esc(q.q)}</div><div class="list">`+q.o.map((o,k)=>`<button class="opt${sel===k?' sel':''}" data-k="${k}"><span class="let">${'ابجد'[k]}</span><span>${esc(o[1])}</span></button>`).join('')+'</div>';
+  } else {
+    const L=['کاملاً الف','بیشتر الف','وسط','بیشتر ب','کاملاً ب'];
+    body=`<div class="qtxt">شما بیشتر شبیه کدام توصیف هستید؟</div><div class="ab"><b>الف</b>${esc(q.a)}</div><div class="ab"><b>ب</b>${esc(q.b)}</div><div class="scale">`+L.map((l,k)=>`<button class="${sel===k?'sel':''}" data-k="${k}">${l}</button>`).join('')+'</div>';
+  }
+  tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><div class="sp"><div class="row small"><span>سؤال ${fa(t.i+1)} از ${fa(n)}</span><div class="sp"></div><span>${fa(pct)}٪</span></div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div></div></div>
+    ${body}
+    <div class="row" style="margin-top:18px"><button class="btn ghost" id="tp" ${t.i?'':'disabled style="opacity:.4"'}>➡️ قبلی</button><div class="sp"></div>${sel!=null&&t.i===n-1?'<button class="btn" id="tf">🏁 پایان و نتیجه</button>':''}</div>`;
+  $('#tx').onclick=()=>{ if(confirm('از آزمون خارج می‌شوی؟ پاسخ‌ها ذخیره نمی‌شوند.')) exitTest(); };
+  const tp=$('#tp'); if(tp&&t.i) tp.onclick=()=>{t.i--;renderQ();};
+  $$('[data-k]',tbox()).forEach(b=>b.onclick=()=>{
+    t.a[t.i]=+b.dataset.k; hap();
+    if(t.i<n-1) setTimeout(()=>{t.i++;renderQ();$('main').scrollTo(0,0);},180); else renderQ();
+  });
+  const tf=$('#tf'); if(tf) tf.onclick=finishTest;
+}
+function scoreTest(){
+  const t=TT;
+  if(t.kind==='g'){
+    const meta=TESTS.arch[t.gender],raw={},mx={}; Object.keys(meta).forEach(k=>{raw[k]=0;mx[k]=0;});
+    t.qs.forEach((q,i)=>{ raw[q.o[t.a[i]][0]]+=1; q.o.forEach(o=>{mx[o[0]]+=1;}); });
+    const sc={};let tot=0; Object.keys(meta).forEach(k=>{sc[k]=mx[k]?raw[k]/mx[k]:0;tot+=sc[k];});
+    const rows=Object.keys(meta).map(k=>({k,n:meta[k].n,en:meta[k].en,e:meta[k].e,t:meta[k].t,p:tot?sc[k]/tot*100:100/Object.keys(meta).length})).sort((a,b)=>b.p-a.p);
+    return {kind:'g',gender:t.gender,rows,dom:rows[0].n};
+  }
+  const sc=[0,0,0,0]; t.qs.forEach((q,i)=>{const k=t.a[i]; sc[q.d]+=q.lp?(2-k):(k-2);});
+  let type='';const dims=DIMS.map((l,di)=>{const s=sc[di],a=Math.round((s+16)/32*100); type+=s>0?l[0]:l[1]; return {a:l[0],pa:a,b:l[1],pb:100-a};});
+  return {kind:'m',type,dims};
+}
+function radar2(items){ // items:[{label,v(0-100)}]
+  const n=items.length,R=78,C=100,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [C+r*Math.cos(a),C+r*Math.sin(a)];};
+  const ring=k=>items.map((_,i)=>pt(i,R*k).join(',')).join(' ');
+  const poly=items.map((x,i)=>pt(i,R*Math.max(.05,x.v/100)).join(',')).join(' ');
+  const lab=items.map((x,i)=>{const [px,py]=pt(i,R+18);return `<text x="${px}" y="${py+3}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".75">${esc(x.label)}</text>`;}).join('');
+  return `<svg viewBox="-35 0 270 200" width="100%" style="max-width:340px;display:block;margin:auto"><defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>${[.33,.66,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="currentColor" opacity=".15"/>`).join('')}<polygon points="${poly}" fill="url(#rg2)" fill-opacity=".35" stroke="url(#rg2)" stroke-width="2"/>${lab}</svg>`;
+}
+function sections(text){
+  const parts=String(text||'').split(/\n(?=[\u{1F300}-\u{1FAFF}☀-➿][️]?\s)/u).filter(x=>x.trim());
+  return parts.map(p=>{const [h,...r]=p.trim().split('\n');return `<div class="sec"><h3>${esc(h)}</h3><div class="pre">${esc(r.join('\n').trim())}</div></div>`;}).join('');
+}
+async function finishTest(){
+  const res=scoreTest(); hap('medium');
+  let head='',viz='';
+  if(res.kind==='g'){
+    const mx=res.rows[0].p||1;
+    head=`<div class="ctr"><div class="small">کهن‌الگوی غالب تو</div><div class="big" style="font-size:34px;letter-spacing:0">${res.rows[0].e} ${esc(res.rows[0].n)}</div><p>${esc(res.rows[0].t)}</p></div>`;
+    viz=radar2(res.rows.map(r=>({label:r.n,v:r.p/mx*100})))+`<div class="list" style="margin-top:14px">`+res.rows.map(r=>`<div><div class="row small"><span>${r.e} ${esc(r.n)}</span><div class="sp"></div><span>${fa(r.p.toFixed(1))}٪</span></div><div class="bar" style="margin-top:4px"><i data-w="${(r.p/mx*100).toFixed(0)}"></i></div></div>`).join('')+'</div>';
+  } else {
+    head=`<div class="ctr"><div class="small">تایپ شخصیتی تو</div><div class="big">${esc(res.type)}</div></div>`;
+    viz=radar2(res.dims.map(d=>({label:PN[d.a],v:d.pa})))+`<div class="list" style="margin-top:14px">`+res.dims.map(d=>`<div><div class="row small"><span>${PN[d.a]} (${d.a}) ${fa(d.pa)}٪</span><div class="sp"></div><span>${fa(d.pb)}٪ (${d.b}) ${PN[d.b]}</span></div><div class="bar" style="margin-top:4px"><i data-w="${d.pa}"></i></div></div>`).join('')+'</div>';
+  }
+  tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><h1>نتیجه‌ی آزمون 🎉</h1></div><div class="card">${head}${viz}</div>
+   <h2>تحلیل هوش مصنوعی</h2><div id="anBox"><div class="card row"><span class="dots"><i></i><i></i><i></i></span><p>در حال نوشتن تحلیل شخصیت…</p></div></div>
+   <div class="row" style="margin-top:16px;gap:8px"><button class="btn" data-go="ai" style="flex:1">💬 گفتگو درباره‌ی نتیجه</button><button class="btn ghost" id="tdone">بستن</button></div>`;
+  $('#tx').onclick=$('#tdone').onclick=()=>{exitTest();loadResult();};
+  setTimeout(()=>$$('.bar>i[data-w]',tbox()).forEach(i=>i.style.width=i.dataset.w+'%'),80);
+  const payload=res.kind==='g'?{kind:'g',gender:res.gender,dom:res.dom,rows:res.rows.map(r=>({n:r.n,en:r.en,p:+r.p.toFixed(1)}))}:{kind:'m',type:res.type,dims:res.dims};
+  const r=await api('save_test',payload);
+  $('#anBox').innerHTML=(r&&r.analysis)?sections(r.analysis):'<div class="card"><p>تحلیل فعلاً در دسترس نیست؛ نتیجه‌ی بالا ذخیره شد.</p></div>';
+  TT=null;
+}
+document.addEventListener('click',e=>{ if(e.target.closest('#stG')) openTest('g'); if(e.target.closest('#stM')) openTest('m'); });
 
 /* ====== شروع ====== */
 (async()=>{
