@@ -6,14 +6,14 @@
 <title>آرتمیس — مینی‌اپ شخصیت‌شناسی</title>
 <style>
 :root{
-  --bg:#0b0d1a;--bg2:#12152a;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);
-  --line:rgba(255,255,255,.1);--text:#f2f3fb;--mut:#9aa0c3;
-  --a:#7c5cff;--b:#22d3ee;--c:#ff6bb5;--ok:#34d399;--warn:#fbbf24;
-  --g:linear-gradient(135deg,#7c5cff,#22d3ee);--g2:linear-gradient(135deg,#ff6bb5,#7c5cff);
+  --bg:#07140f;--bg2:#0d211a;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);
+  --line:rgba(255,255,255,.1);--text:#eefaf5;--mut:#8fb5a8;
+  --a:#14b8a6;--b:#6ee7b7;--c:#5eead4;--ok:#a7f3d0;--warn:#fbbf24;
+  --g:linear-gradient(135deg,#0f9f8f,#34d399);--g2:linear-gradient(135deg,#5eead4,#14b8a6);
   --r:20px;--tab:68px;
   font-family:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif;
 }
-:root[data-light]{--bg:#f4f5fb;--bg2:#fff;--card:rgba(20,20,60,.05);--card2:rgba(20,20,60,.09);--line:rgba(20,20,60,.1);--text:#161833;--mut:#5d6290}
+:root[data-light]{--bg:#effaf6;--bg2:#fff;--card:rgba(20,20,60,.05);--card2:rgba(20,20,60,.09);--line:rgba(20,20,60,.1);--text:#0f2b23;--mut:#4d7a6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden}
 body::before,body::after{content:"";position:fixed;width:340px;height:340px;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none}
@@ -68,6 +68,7 @@ nav button.on::after{content:"";position:absolute;top:0;width:28px;height:3px;bo
 .compose{position:fixed;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 8px);right:12px;left:12px;display:none;gap:8px;z-index:4}
 .compose.on{display:flex}
 .compose input{flex:1;border:1px solid var(--line);background:var(--bg2);background:color-mix(in srgb,var(--bg2) 90%,transparent);color:var(--text);border-radius:99px;padding:13px 18px;font:inherit;font-size:14px;outline:0}
+.compose button#cmic{background:var(--card2);color:var(--text);border:1px solid var(--line)}.compose button#cmic.rec{background:#ef4444;color:#fff;animation:pl 1s infinite}@keyframes pl{50%{box-shadow:0 0 0 8px rgba(239,68,68,.25)}}
 .compose button{width:48px;border:0;border-radius:50%;background:var(--g);color:#fff;font-size:18px}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg2);border:1px solid var(--line);padding:10px 18px;border-radius:99px;font-size:13px;z-index:20;transition:transform .3s}
 .toast.on{transform:translateX(-50%)}
@@ -84,7 +85,7 @@ body.testing main{padding-bottom:30px}
 .xbtn{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);color:var(--text);font-size:18px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:right;width:100%;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:14px;font:inherit;font-size:14px;line-height:1.8;cursor:pointer;transition:all .15s}
 .opt:active{transform:scale(.98)}
-.opt.sel{border-color:var(--a);background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,211,238,.18))}
+.opt.sel{border-color:var(--a);background:linear-gradient(135deg,rgba(20,184,166,.28),rgba(110,231,183,.18))}
 .opt .let{flex:0 0 28px;height:28px;border-radius:9px;background:var(--card2);display:grid;place-items:center;font-size:12px;font-weight:700}
 .opt.sel .let{background:var(--g);color:#fff}
 .qtxt{font-size:17px;font-weight:700;line-height:1.9;margin:6px 0 16px}
@@ -137,7 +138,7 @@ nav button{min-height:48px}
   #p-test .page,#testBox{max-width:760px;margin-inline:auto}
   #p-exams .list,#exList,#recList{grid-template-columns:repeat(3,1fr)}
   .grid{grid-template-columns:repeat(4,1fr)}
-  .card:hover{border-color:rgba(124,92,255,.5)}
+  .card:hover{border-color:rgba(20,184,166,.5)}
   .tile:hover,.opt:hover{transform:translateY(-2px)}
 }
 @media (min-width:1000px){ body.testing nav{display:flex} }
@@ -172,7 +173,8 @@ nav button{min-height:48px}
           </div>
     <h2>آخرین نتیجه‌ی تو</h2>
     <div id="lastRes"><div class="skel"></div></div>
-  </section>
+  <p id="stat" style="text-align:center;font-size:11px;opacity:.45;margin:18px 0 90px"></p>
+</section>
 
   <!-- EXAMS -->
   <section class="page" id="p-exams">
@@ -207,10 +209,9 @@ nav button{min-height:48px}
   <section class="page" id="p-test">
     <div id="testBox"></div>
   </section>
-<p id="stat" style="text-align:center;font-size:11px;opacity:.45;margin:18px 0 90px"></p>
 </main>
 
-<div class="compose" id="compose"><input id="cin" placeholder="پیامت را بنویس…" autocomplete="off"><button id="csend">➤</button></div>
+<div class="compose" id="compose"><input id="cin" placeholder="پیامت را بنویس…" autocomplete="off"><button id="cmic" aria-label="ضبط صدا">🎤</button><button id="csend">➤</button></div>
 <nav id="nav">
   <button data-go="home" class="on"><span>🏠</span>خانه</button>
   <button data-go="exams"><span>🏛</span>آزمون‌ها</button>
@@ -265,7 +266,7 @@ const tgReady = new Promise(res => {
     if (tg) {
       try{ tg.ready(); }catch(_){}
       try{ tg.expand(); }catch(_){}
-      try{ tg.setHeaderColor('#0b0d1a'); tg.setBackgroundColor('#0b0d1a'); }catch(_){}
+      try{ tg.setHeaderColor('#07140f'); tg.setBackgroundColor('#07140f'); }catch(_){}
       try{ tg.disableVerticalSwipes&&tg.disableVerticalSwipes(); }catch(_){}
       try{ tg.requestFullscreen&&tg.requestFullscreen(); }catch(_){}
       setTimeout(()=>{ try{ tg.expand(); tg.requestFullscreen&&tg.requestFullscreen(); }catch(_){} },700);
@@ -302,7 +303,7 @@ async function api(action, data={}) {
 async function demoApi(a,d){
   await new Promise(r=>setTimeout(r,500));
   if(a==='me') return DEMO.me;
-  if(a==='result') return DEMO.result;
+  if(a==='result') return Object.assign({},DEMO.result,{list:[DEMO.result,{kind:'greek',type:'آتنا',title:'کهن‌الگوی غالب',dims:[{a:'آتنا',b:'',pa:40,pb:60},{a:'زئوس',b:'',pa:30,pb:70},{a:'هرمس',b:'',pa:22,pb:78}]}]});
   if(a==='recs') return Object.assign({},DEMO.recs,{favs:DEMO.favs||[],hasTest:true});
   if(a==='recs_gen') return {items:(DEMO.recs[d.kind]||[])};
   if(a==='fav_toggle'){ DEMO.favs=DEMO.favs||[]; const id=d.kind+'|'+d.t,i=DEMO.favs.findIndex(x=>x.id===id); if(i>=0)DEMO.favs.splice(i,1); else DEMO.favs.push({id,kind:d.kind,t:d.t,d:d.d}); return {favs:DEMO.favs}; }
@@ -337,7 +338,7 @@ function radar(dims){
   const n=dims.length, R=78, C=100, pts=dims.map((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*d.pa/100;return [C+r*Math.cos(a),C+r*Math.sin(a)]});
   const ring=k=>dims.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return `${C+R*k*Math.cos(a)},${C+R*k*Math.sin(a)}`}).join(' ');
   const labels=dims.map((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return `<text x="${C+(R+16)*Math.cos(a)}" y="${C+(R+16)*Math.sin(a)+4}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">${esc(d.a)}</text>`}).join('');
-  return `<svg viewBox="0 0 200 200" width="100%" style="max-width:260px;display:block;margin:auto"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+  return `<svg viewBox="0 0 200 200" width="100%" style="max-width:260px;display:block;margin:auto"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient></defs>
   ${[.33,.66,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="currentColor" opacity=".15"/>`).join('')}
   <polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="url(#rg)" fill-opacity=".35" stroke="url(#rg)" stroke-width="2"/>${labels}</svg>`;
 }
@@ -348,9 +349,9 @@ function renderResult(r){
 }
 async function loadResult(){
   const r=await api('result');
-  const html=renderResult(r);
-  $('#resCard').innerHTML=html;
-  $('#lastRes').innerHTML=r&&r.type?`<div class="card row" data-go="exams"><div class="ico" style="background:var(--g)">🧩</div><div><b>${esc(r.type)}</b><p>${esc(r.title||'')}</p></div><div class="sp"></div><span class="chip ok">مشاهده</span></div>`:`<div class="card"><p>هنوز نتیجه‌ای نداری.</p></div>`;
+  const L=(r&&r.list&&r.list.length)?r.list:(r&&r.type?[r]:[]);
+  $('#resCard').innerHTML=L.length?L.map((x,i)=>(L.length>1?`<h2 style="margin:${i?'26px':'0'} 0 8px;text-align:center">${x.kind==='mbti'?'🧩 آزمون MBTI':'🏛️ کهن‌الگوهای یونانی'}</h2>`:'')+renderResult(x)).join('<hr style="border:0;border-top:1px solid var(--line);margin:22px 0 0">'):renderResult(null);
+  $('#lastRes').innerHTML=L.length?L.map(x=>`<div class="card row" data-go="exams" style="margin-bottom:8px"><div class="ico" style="background:var(--g)">${x.kind==='mbti'?'🧩':'🏛️'}</div><div><b>${esc(x.type)}</b><p>${esc(x.title||'')}</p></div><div class="sp"></div><span class="chip ok">مشاهده</span></div>`).join(''):`<div class="card"><p>هنوز نتیجه‌ای نداری.</p></div>`;
   setTimeout(()=>$$('.bar>i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),80);
 }
 
@@ -364,6 +365,35 @@ async function send(){
   const r=await api('chat',{text:t}); w.textContent=(r&&r.reply)||'پاسخی دریافت نشد.'; busy=false;
 }
 $('#csend').onclick=send; $('#cin').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+
+
+/* ====== ضبط صدا ====== */
+let rec=null,recChunks=[],recTimer=null;
+async function toggleMic(){
+  const mb=$('#cmic');
+  if(rec){ try{rec.stop();}catch(_){} return; }
+  if(busy) return;
+  if(!navigator.mediaDevices||!window.MediaRecorder){ toast('این دستگاه ضبط صدا را پشتیبانی نمی‌کند'); return; }
+  let st; try{ st=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ toast('اجازه‌ی میکروفون داده نشد'); return; }
+  const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  recChunks=[]; rec=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) recChunks.push(e.data); };
+  rec.onstop=async()=>{
+    clearTimeout(recTimer); mb.classList.remove('rec'); mb.textContent='🎤'; st.getTracks().forEach(t=>t.stop());
+    const type=(rec&&rec.mimeType)||mt||'audio/webm'; rec=null;
+    const blob=new Blob(recChunks,{type}); if(blob.size<1500){ toast('صدا خیلی کوتاه بود'); return; }
+    busy=true; const w=addMsg('در حال تبدیل صدا به متن…','a');
+    try{
+      const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=no;fr.readAsDataURL(blob);});
+      const r=await api('voice',{audio:b64,mime:type});
+      w.remove(); busy=false;
+      if(r&&r.text){ $('#cin').value=r.text; send(); } else toast('متن صدا تشخیص داده نشد؛ دوباره امتحان کن');
+    }catch(e){ w.remove(); busy=false; toast('ارسال صدا ناموفق بود'); }
+  };
+  rec.start(); mb.classList.add('rec'); mb.textContent='⏹'; hap('medium');
+  recTimer=setTimeout(()=>{ try{rec&&rec.stop();}catch(_){} },60000);
+}
+$('#cmic').onclick=toggleMic;
 
 /* ====== پیشنهادها ====== */
 let recData=null,recKind='film',favs=[],recBusy=false;
@@ -480,7 +510,7 @@ function radar2(items){ // items:[{label,v(0-100)}]
   const ring=k=>items.map((_,i)=>pt(i,R*k).join(',')).join(' ');
   const poly=items.map((x,i)=>pt(i,R*Math.max(.05,x.v/100)).join(',')).join(' ');
   const lab=items.map((x,i)=>{const [px,py]=pt(i,R+18);return `<text x="${px}" y="${py+3}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".75">${esc(x.label)}</text>`;}).join('');
-  return `<svg viewBox="-35 0 270 200" width="100%" style="max-width:340px;display:block;margin:auto"><defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>${[.33,.66,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="currentColor" opacity=".15"/>`).join('')}<polygon points="${poly}" fill="url(#rg2)" fill-opacity=".35" stroke="url(#rg2)" stroke-width="2"/>${lab}</svg>`;
+  return `<svg viewBox="-35 0 270 200" width="100%" style="max-width:340px;display:block;margin:auto"><defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient></defs>${[.33,.66,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="currentColor" opacity=".15"/>`).join('')}<polygon points="${poly}" fill="url(#rg2)" fill-opacity=".35" stroke="url(#rg2)" stroke-width="2"/>${lab}</svg>`;
 }
 function sections(text){
   const parts=String(text||'').split(/\n(?=[\u{1F300}-\u{1FAFF}☀-➿][️]?\s)/u).filter(x=>x.trim());
