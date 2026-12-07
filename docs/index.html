@@ -405,8 +405,8 @@ function renderQ(){
   $('#tx').onclick=()=>{ if(confirm('از آزمون خارج می‌شوی؟ پاسخ‌ها ذخیره نمی‌شوند.')) exitTest(); };
   const tp=$('#tp'); if(tp&&t.i) tp.onclick=()=>{t.i--;renderQ();};
   $$('[data-k]',tbox()).forEach(b=>b.onclick=()=>{
-    t.a[t.i]=+b.dataset.k; hap();
-    if(t.i<n-1) setTimeout(()=>{t.i++;renderQ();$('main').scrollTo(0,0);},180); else renderQ();
+    if(t.lock) return; const idx=t.i; t.a[idx]=+b.dataset.k; hap();
+    if(idx<n-1){ t.lock=true; setTimeout(()=>{ t.lock=false; if(TT===t&&t.i===idx){t.i++;} renderQ(); $('main').scrollTo(0,0); },180); } else renderQ();
   });
   const tf=$('#tf'); if(tf) tf.onclick=finishTest;
 }
@@ -435,7 +435,10 @@ function sections(text){
   return parts.map(p=>{const [h,...r]=p.trim().split('\n');return `<div class="sec"><h3>${esc(h)}</h3><div class="pre">${esc(r.join('\n').trim())}</div></div>`;}).join('');
 }
 async function finishTest(){
-  const res=scoreTest(); hap('medium');
+  const miss=TT.qs.findIndex((_,i)=>TT.a[i]==null);
+  if(miss>=0){ TT.i=miss; toast('سؤال '+fa(miss+1)+' بی‌پاسخ مانده است'); renderQ(); return; }
+  let res; try{ res=scoreTest(); }catch(e){ toast('خطا در محاسبه: '+(e.message||e)); return; }
+  hap('medium');
   let head='',viz='';
   if(res.kind==='g'){
     const mx=res.rows[0].p||1;
