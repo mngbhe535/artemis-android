@@ -21,6 +21,12 @@
 :root[data-t=orange]{--a:#f97316;--b:#fbbf24;--c:#fb7185;--bg:#160d05;--bg2:#241608;--ar:249,115,22;--br:251,191,36;--g:linear-gradient(135deg,#ea580c,#fbbf24);--g2:linear-gradient(135deg,#fb7185,#f97316)}
 :root[data-t=pink]{--a:#ec4899;--b:#c084fc;--c:#f472b6;--bg:#16060f;--bg2:#240c1a;--ar:236,72,153;--br:192,132,252;--g:linear-gradient(135deg,#db2777,#c084fc);--g2:linear-gradient(135deg,#f472b6,#ec4899)}
 :root[data-light]{--bg:#f4f5fb;--bg2:#fff;--card:rgba(20,20,60,.05);--card2:rgba(20,20,60,.09);--line:rgba(20,20,60,.1);--text:#161833;--mut:#5d6290}
+details.acc{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+details.acc>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"⌄";margin-right:auto;transition:transform .25s;font-size:18px}
+details.acc[open]>summary::after{transform:rotate(180deg)}
+details.acc .accb{padding:0 14px 14px}
 .themes{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
 .themes button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline:0}
 .themes button.on{border-color:var(--text);box-shadow:0 0 0 3px var(--card2)}
@@ -299,7 +305,7 @@ const hap = (k='light') => { try{ tg && tg.HapticFeedback.impactOccurred(k); }ca
 /* ====== لایهٔ API (با حالت نمایشی) ====== */
 const DEMO = {
   me:{name:"دوست من"},
-  result:{kind:"mbti",type:"INFJ",dims:[{a:"درون‌گرا",b:"برون‌گرا",pa:68,pb:32},{a:"شهودی",b:"حسی",pa:74,pb:26},{a:"احساسی",b:"منطقی",pa:61,pb:39},{a:"قضاوتی",b:"ادراکی",pa:57,pb:43}],title:"مشاور"},
+  result:{kind:"mbti",type:"INFJ",dims:[{a:"درون‌گرا",b:"برون‌گرا",pa:68,pb:32},{a:"شهودی",b:"حسی",pa:74,pb:26},{a:"احساسی",b:"منطقی",pa:61,pb:39},{a:"قضاوتی",b:"ادراکی",pa:57,pb:43}],title:"مشاور",an:"🎭 تایپ شما: نمونه\nاین تحلیل نمایشی است.\n✅ نقاط قوت: ..."},
   recs:{film:[{t:"Her",d:"داستانی آرام دربارهٔ تنهایی و ارتباط",e:"🎬"},{t:"Eternal Sunshine",d:"عمق احساسی و حافظه",e:"🎬"}],song:[{t:"Holocene — Bon Iver",d:"فضایی آرام و درون‌گرایانه",e:"🎵"}],place:[{t:"باغ کتاب",d:"گوشه‌ای ساکت برای خلوت",e:"📍"}]},
   exams:[{code:"DEMO1",title:"طراح رابط کاربری",type:"hiring",done:5,started:7,avg:72},{code:"DEMO2",title:"ریاضی ۱",type:"course",done:12,started:12,avg:64}],
   cands:{DEMO1:[{name:"سارا",pct:91,mbti:"ENFJ",level:"متخصص"},{name:"امیر",pct:74,mbti:"ISTP",level:"نیمه‌ماهر"},{name:"نگار",pct:55,mbti:"",level:"تازه‌کار"}]}
@@ -359,7 +365,8 @@ function radar(dims){
 function renderResult(r){
   if(!r||!r.type) return `<p>هنوز آزمونی انجام نداده‌ای. از بخش «آزمون‌ها» شروع کن ✨</p>`;
   return `<div class="big">${esc(r.type)}</div><p style="text-align:center;margin-bottom:10px">${esc(r.title||'')}</p>${radar(r.dims||[])}
-   <div class="list" style="margin-top:14px">${(r.dims||[]).map(d=>`<div><div class="row small"><span>${esc(d.a)} ${fa(d.pa)}٪</span><div class="sp"></div><span>${fa(d.pb)}٪ ${esc(d.b)}</span></div><div class="bar" style="margin-top:4px"><i data-w="${d.pa}"></i></div></div>`).join('')}</div>`;
+   <div class="list" style="margin-top:14px">${(r.dims||[]).map(d=>`<div><div class="row small"><span>${esc(d.a)} ${fa(d.pa)}٪</span><div class="sp"></div><span>${fa(d.pb)}٪ ${esc(d.b)}</span></div><div class="bar" style="margin-top:4px"><i data-w="${d.pa}"></i></div></div>`).join('')}</div>
+   <details class="acc"><summary>🧠 تحلیل آزمون</summary><div class="accb">${r.an?sections(r.an):'<p style="padding:6px 2px">برای این نتیجه هنوز تحلیلی ذخیره نشده. آزمون را یک‌بار دیگر بده تا تحلیل اینجا بماند.</p>'}</div></details>`;
 }
 async function loadResult(){
   const r=await api('result');
