@@ -235,6 +235,59 @@ nav button{min-height:48px}
 .heart:active{transform:scale(.85)}
 .heart.on{color:#ff4d8d;border-color:rgba(255,77,141,.5);background:rgba(255,77,141,.14);animation:pop .3s}
 @keyframes pop{50%{transform:scale(1.25)}}
+
+/* ===== انیمیشن‌های حرفه‌ای ===== */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes slideNext{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes slidePrev{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes optIn{from{opacity:0;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes selPulse{0%{box-shadow:0 0 0 0 rgba(var(--ar),.6)}100%{box-shadow:0 0 0 16px rgba(var(--ar),0)}}
+@keyframes shine{0%{transform:translateX(-130%) skewX(-20deg)}60%,100%{transform:translateX(230%) skewX(-20deg)}}
+@keyframes ripple{to{transform:scale(3.2);opacity:0}}
+@keyframes heroFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes popBig{0%{opacity:0;transform:scale(.4) rotate(-6deg);letter-spacing:22px}60%{transform:scale(1.12) rotate(1deg)}100%{opacity:1;transform:none}}
+@keyframes drawIn{from{opacity:0;transform:scale(.05)}to{opacity:1;transform:scale(1)}}
+@keyframes barShine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes heartPop{0%{transform:scale(1)}30%{transform:scale(1.6) rotate(-12deg)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes floaty{50%{transform:translateY(-8px) rotate(-8deg)}}
+@keyframes toastIn{0%{transform:translateX(-50%) translateY(-90px) scale(.8)}60%{transform:translateX(-50%) translateY(6px) scale(1.04)}100%{transform:translateX(-50%) scale(1)}}
+@keyframes glowPulse{50%{box-shadow:0 0 0 3px rgba(var(--ar),.35),0 0 22px rgba(var(--ar),.5)}}
+.page.on>*{animation:riseIn .6s var(--ease) backwards}
+.page.on>*:nth-child(1){animation-delay:.02s}.page.on>*:nth-child(2){animation-delay:.07s}.page.on>*:nth-child(3){animation-delay:.12s}.page.on>*:nth-child(4){animation-delay:.17s}.page.on>*:nth-child(5){animation-delay:.22s}.page.on>*:nth-child(6){animation-delay:.27s}.page.on>*:nth-child(n+7){animation-delay:.32s}
+.list>*,.grid>*,#recList>*,#cList>*{animation:riseIn .55s var(--ease) backwards}
+.list>*:nth-child(1),.grid>*:nth-child(1){animation-delay:.04s}.list>*:nth-child(2),.grid>*:nth-child(2){animation-delay:.1s}.list>*:nth-child(3),.grid>*:nth-child(3){animation-delay:.16s}.list>*:nth-child(4),.grid>*:nth-child(4){animation-delay:.22s}.list>*:nth-child(5){animation-delay:.28s}.list>*:nth-child(n+6){animation-delay:.34s}
+.btn,.opt,.tabs button,.chips button,.wk button,.dayp button,.tile,nav button{position:relative;overflow:hidden;transition:transform .35s var(--spring),box-shadow .3s,background .3s,border-color .3s,filter .3s}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-130%) skewX(-20deg);pointer-events:none;animation:shine 4.8s ease-in-out infinite}
+.btn.ghost::after{display:none}
+.btn:not(.ghost){box-shadow:0 8px 20px -8px rgba(var(--ar),.8),inset 0 1px 0 rgba(255,255,255,.3)}
+@media (hover:hover){.btn:hover{transform:translateY(-3px);filter:brightness(1.1)}.opt:hover{transform:translateX(-4px);border-color:rgba(var(--ar),.6)}.tabs button:hover,.chips button:hover,.wk button:hover,.dayp button:hover{transform:translateY(-2px)}}
+.btn:active,.opt:active,.tabs button:active,.chips button:active,.wk button:active,.dayp button:active{transform:scale(.94)!important}
+.opt{animation:optIn .5s var(--ease) backwards}
+.opt:nth-child(1){animation-delay:.05s}.opt:nth-child(2){animation-delay:.11s}.opt:nth-child(3){animation-delay:.17s}.opt:nth-child(4){animation-delay:.23s}.opt:nth-child(5){animation-delay:.29s}.opt:nth-child(6){animation-delay:.35s}
+.opt.sel{animation:optIn .5s var(--ease) backwards,selPulse .7s ease-out 1;transform:translateX(-3px)}
+.opt.sel .let{transform:scale(1.15) rotate(-6deg);transition:transform .4s var(--spring)}
+.qa{animation:slideNext .5s var(--ease) backwards}.qa.same,.qa.same *{animation:none!important}.qa.prev{animation-name:slidePrev}
+.qtxt{animation:riseIn .5s var(--ease) backwards}
+.ab{animation:riseIn .55s var(--ease) backwards}.ab+.ab{animation-delay:.08s}
+.bar>i{background-image:var(--g),linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);background-size:100% 100%,200% 100%;background-blend-mode:normal;position:relative}
+.bar>i::after{content:"";position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);background-size:200% 100%;animation:barShine 2.4s linear infinite}
+.hero{background-size:220% 220%!important;animation:heroFlow 9s ease-in-out infinite,riseIn .6s var(--ease) backwards}
+.hero .hico{animation:floaty 6s ease-in-out infinite}
+.big{animation:popBig .9s var(--spring) backwards}
+.rpoly{transform-origin:100px 100px;animation:drawIn 1s var(--spring) .15s backwards}
+.heart.on{animation:heartPop .55s var(--spring)}
+.toast.on{animation:toastIn .5s var(--spring) both}
+.task.next{animation:glowPulse 2.2s ease-in-out infinite}
+.card{transition:transform .4s var(--spring),border-color .3s,box-shadow .3s}
+@media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -14px rgba(var(--ar),.55)}}
+.card.tile:active{transform:scale(.95)}
+nav button.on::after{animation:riseIn .4s var(--spring) backwards}
+.fx-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);width:36px;height:36px;margin:-18px 0 0 -18px;pointer-events:none;transform:scale(0);animation:ripple .65s ease-out forwards}
+.ck.ok{animation:heartPop .5s var(--spring)}
+.mk.ok,.mk.bad{animation:heartPop .6s var(--spring)}
+.dots i{animation:b 1s infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -471,7 +524,7 @@ function radar(dims){
   const labels=dims.map((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return `<text x="${C+(R+16)*Math.cos(a)}" y="${C+(R+16)*Math.sin(a)+4}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">${esc(d.a)}</text>`}).join('');
   return `<svg viewBox="0 0 200 200" width="100%" style="max-width:260px;display:block;margin:auto"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient></defs>
   ${[.33,.66,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="currentColor" opacity=".15"/>`).join('')}
-  <polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="url(#rg)" fill-opacity=".35" stroke="url(#rg)" stroke-width="2"/>${labels}</svg>`;
+  <polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="url(#rg)" fill-opacity=".35" stroke="url(#rg)" stroke-width="2" class="rpoly"/>${labels}</svg>`;
 }
 function renderResult(r){
   if(!r||!r.type) return `<p>هنوز آزمونی انجام نداده‌ای. از بخش «آزمون‌ها» شروع کن ✨</p>`;
@@ -946,7 +999,7 @@ async function openTest(kind){
   hap();
   if(kind==='g'){
     pageTest(true);
-    tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><div><h1>کهن‌الگوهای یونان</h1><p>برای انتخاب بانک سؤال، جنسیت را مشخص کن</p></div></div>
+    tbox().dataset.dir=t._dir||'next'; tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><div><h1>کهن‌الگوهای یونان</h1><p>برای انتخاب بانک سؤال، جنسیت را مشخص کن</p></div></div>
     <div class="list"><button class="opt" data-gd="M"><span class="let">👨</span><span>مرد — «خدایان درون مرد»</span></button><button class="opt" data-gd="F"><span class="let">👩</span><span>زن — «الهه‌های درون زن»</span></button></div>`;
     $('#tx').onclick=exitTest;
     $$('[data-gd]',tbox()).forEach(b=>b.onclick=()=>beginTest('g',b.dataset.gd));
@@ -966,16 +1019,16 @@ function renderQ(){
   if(t.kind==='g'){
     body=`<div class="qtxt">${esc(q.q)}</div><div class="list">`+q.o.map((o,k)=>`<button class="opt${sel===k?' sel':''}" data-k="${k}"><span class="let">${'ابجد'[k]}</span><span>${esc(o[1])}</span></button>`).join('')+'</div>';
   } else {
-    const L=['کاملاً الف','بیشتر الف','وسط','بیشتر ب','کاملاً ب'];
-    body=`<div class="qtxt">شما بیشتر شبیه کدام توصیف هستید؟</div><div class="ab"><b>الف</b>${esc(q.a)}</div><div class="ab"><b>ب</b>${esc(q.b)}</div><div class="scale">`+L.map((l,k)=>`<button class="${sel===k?'sel':''}" data-k="${k}">${l}</button>`).join('')+'</div>';
+    const L=[['الف','کاملاً شبیه الف'],['الف','بیشتر شبیه الف'],['ب','بیشتر شبیه ب'],['ب','کاملاً شبیه ب']];
+    body=`<div class="qtxt">شما بیشتر شبیه کدام توصیف هستید؟</div><div class="ab"><b>الف</b>${esc(q.a)}</div><div class="ab"><b>ب</b>${esc(q.b)}</div><div class="list" style="margin-top:14px">`+L.map((l,k)=>`<button class="opt${sel===k?' sel':''}" data-k="${k}"><span class="let">${l[0]}</span><span>${l[1]}</span></button>`).join('')+'</div>';
   }
   tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><div class="sp"><div class="row small"><span>سؤال ${fa(t.i+1)} از ${fa(n)}</span><div class="sp"></div><span>${fa(pct)}٪</span></div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div></div></div>
-    ${body}
+    <div class="qa${t._dir==='prev'?' prev':t._dir==='same'?' same':''}">${body}</div>
     <div class="row" style="margin-top:18px"><button class="btn ghost" id="tp" ${t.i?'':'disabled style="opacity:.4"'}>➡️ قبلی</button><div class="sp"></div>${sel!=null&&t.i===n-1?'<button class="btn" id="tf">🏁 پایان و نتیجه</button>':''}</div>`;
   $('#tx').onclick=()=>{ if(confirm('از آزمون خارج می‌شوی؟ پاسخ‌ها ذخیره نمی‌شوند.')) exitTest(); };
-  const tp=$('#tp'); if(tp&&t.i) tp.onclick=()=>{t.i--;renderQ();};
+  const tp=$('#tp'); if(tp&&t.i) tp.onclick=()=>{t._dir='prev';t.i--;renderQ();};
   $$('[data-k]',tbox()).forEach(b=>b.onclick=()=>{
-    if(t.lock) return; const idx=t.i; t.a[idx]=+b.dataset.k; hap();
+    if(t.lock) return; const idx=t.i; t.a[idx]=+b.dataset.k; hap(); t._dir=idx<n-1?'next':'same';
     if(idx<n-1){ t.lock=true; setTimeout(()=>{ t.lock=false; if(TT===t&&t.i===idx){t.i++;} renderQ(); $('main').scrollTo(0,0); },180); } else renderQ();
   });
   const tf=$('#tf'); if(tf) tf.onclick=finishTest;
@@ -989,7 +1042,7 @@ function scoreTest(){
     const rows=Object.keys(meta).map(k=>({k,n:meta[k].n,en:meta[k].en,e:meta[k].e,t:meta[k].t,p:tot?sc[k]/tot*100:100/Object.keys(meta).length})).sort((a,b)=>b.p-a.p);
     return {kind:'g',gender:t.gender,rows,dom:rows[0].n};
   }
-  const sc=[0,0,0,0]; t.qs.forEach((q,i)=>{const k=t.a[i]; sc[q.d]+=q.lp?(2-k):(k-2);});
+  const sc=[0,0,0,0], V4=[2,1,-1,-2]; t.qs.forEach((q,i)=>{const v=V4[t.a[i]]; sc[q.d]+=q.lp?v:-v;});
   let type='';const dims=DIMS.map((l,di)=>{const s=sc[di],a=Math.round((s+16)/32*100); type+=s>0?l[0]:l[1]; return {a:l[0],pa:a,b:l[1],pb:100-a};});
   return {kind:'m',type,dims};
 }
@@ -998,7 +1051,7 @@ function radar2(items){ // items:[{label,v(0-100)}]
   const ring=k=>items.map((_,i)=>pt(i,R*k).join(',')).join(' ');
   const poly=items.map((x,i)=>pt(i,R*Math.max(.05,x.v/100)).join(',')).join(' ');
   const lab=items.map((x,i)=>{const [px,py]=pt(i,R+18);return `<text x="${px}" y="${py+3}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".75">${esc(x.label)}</text>`;}).join('');
-  return `<svg viewBox="-35 0 270 200" width="100%" style="max-width:340px;display:block;margin:auto"><defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient></defs>${[.33,.66,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="currentColor" opacity=".15"/>`).join('')}<polygon points="${poly}" fill="url(#rg2)" fill-opacity=".35" stroke="url(#rg2)" stroke-width="2"/>${lab}</svg>`;
+  return `<svg viewBox="-35 0 270 200" width="100%" style="max-width:340px;display:block;margin:auto"><defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient></defs>${[.33,.66,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="currentColor" opacity=".15"/>`).join('')}<polygon points="${poly}" fill="url(#rg2)" fill-opacity=".35" stroke="url(#rg2)" stroke-width="2" class="rpoly"/>${lab}</svg>`;
 }
 function sections(text){
   const parts=String(text||'').split(/\n(?=[\u{1F300}-\u{1FAFF}☀-➿][️]?\s)/u).filter(x=>x.trim());
@@ -1082,6 +1135,17 @@ document.addEventListener('click',e=>{ if(e.target.closest('#stG')) openTest('g'
 })();
 
 function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='سلام '+n+' 👋'; }
+
+/* ====== ریپل لمسی ====== */
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.btn,.opt,.tabs button,.chips button,.wk button,.dayp button,.tile,nav button,.heart'); if(!el) return;
+  const r=el.getBoundingClientRect(); const d=document.createElement('span'); d.className='fx-rip';
+  d.style.left=(e.clientX-r.left)+'px'; d.style.top=(e.clientY-r.top)+'px';
+  const sz=Math.max(r.width,r.height)/36*1.1; d.style.setProperty('--s',sz);
+  if(getComputedStyle(el).position==='static') el.style.position='relative';
+  el.appendChild(d); setTimeout(()=>d.remove(),700);
+},{passive:true});
+
 /* ====== شروع ====== */
 (async()=>{
   await tgReady;
