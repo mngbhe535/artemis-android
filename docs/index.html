@@ -28,6 +28,20 @@ details.acc>summary::-webkit-details-marker{display:none}
 details.acc>summary::after{content:"⌄";margin-right:auto;transition:transform .25s;font-size:18px}
 details.acc[open]>summary::after{transform:rotate(180deg)}
 details.acc .accb{padding:0 14px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;padding:8px 14px;border-radius:99px;cursor:pointer}
+.chips button.on{background:var(--g);color:#fff;border-color:transparent;font-weight:700}
+.task{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;margin-bottom:8px}
+.task.done .tt{text-decoration:line-through;opacity:.5}
+.task.next{border-color:var(--a);box-shadow:0 0 0 2px rgba(var(--ar),.25)}
+.task.late .tm{color:#fb7185}
+.task .ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--mut);background:none;color:#fff;font-size:15px;cursor:pointer;flex:0 0 auto;padding:0}
+.task.done .ck{background:var(--g);border-color:transparent}
+.task .tt{flex:1;font-size:14px;line-height:1.7;word-break:break-word}
+.task .tm{font-size:12px;color:var(--mut);direction:ltr;flex:0 0 auto}
+.task .rm{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;padding:4px}
+.dform{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.dform input{border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:12px;padding:11px 14px;font:inherit;font-size:14px;outline:0}
 .themes{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
 .themes button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline:0}
 .themes button.on{border-color:var(--text);box-shadow:0 0 0 3px var(--card2)}
@@ -188,6 +202,7 @@ nav button{min-height:48px}
       <div class="card tile" data-go="exams"><div class="ico">🏛</div><b>آزمون‌ها</b><p>کهن‌الگو و MBTI</p></div>
       <div class="card tile" data-go="ai"><div class="ico">🤖</div><b>گفتگو با AI</b><p>سؤال از تایپ خودت</p></div>
       <div class="card tile" data-go="compat"><div class="ico">💞</div><b>سازگاری</b><p>دوستانه و عاشقانه</p></div>
+      <div class="card tile" data-go="daily"><div class="ico">📅</div><b>فعالیت‌های روزانه</b><p>لیست کارها با ساعت</p></div>
       <div class="card tile" data-go="recs"><div class="ico">🎬</div><b>پیشنهادها</b><p>فیلم، آهنگ، مکان</p></div>
           </div>
     <h2 id="lastH" style="display:none">آخرین نتیجه‌ی تو</h2>
@@ -221,6 +236,11 @@ nav button{min-height:48px}
     <div id="cBox" style="margin-top:14px"></div>
   </section>
 
+  <section class="page" id="p-daily">
+    <h1>فعالیت‌های روزانه 📅</h1><p>چند لیست بساز و برای هر کار ساعت بگذار. تیک‌ها هر روز خودکار پاک می‌شوند.</p>
+    <div id="dBox" style="margin-top:14px"></div>
+  </section>
+
   <!-- RECS -->
   <section class="page" id="p-recs">
     <h1 id="recH">پیشنهادها</h1><p>بر پایهٔ تایپ شخصیتی تو</p>
@@ -242,8 +262,9 @@ nav button{min-height:48px}
 <nav id="nav">
   <button data-go="home" class="on"><span>🏠</span>خانه</button>
   <button data-go="exams"><span>🏛</span>آزمون‌ها</button>
-  <button data-go="ai"><span>🤖</span>هوش مصنوعی</button>
+  <button data-go="ai"><span>🤖</span>گفتگو</button>
   <button data-go="compat"><span>💞</span>سازگاری</button>
+  <button data-go="daily"><span>📅</span>روزانه</button>
   <button data-go="recs"><span>🎬</span>پیشنهاد</button>
 </nav>
 </div>
@@ -339,6 +360,8 @@ async function demoApi(a,d){
   if(a==='recs_gen') return {items:(DEMO.recs[d.kind]||[])};
   if(a==='fav_toggle'){ DEMO.favs=DEMO.favs||[]; const id=d.kind+'|'+d.t,i=DEMO.favs.findIndex(x=>x.id===id); if(i>=0)DEMO.favs.splice(i,1); else DEMO.favs.push({id,kind:d.kind,t:d.t,d:d.d}); return {favs:DEMO.favs}; }
   if(a==='room_list') return {rooms:[]};
+  if(a==='lists_get') return {lists:[]};
+  if(a==='lists_save') return {ok:true};
   if(a==='prefs_save') return {ok:true};
   if(a==='exams') return {exams:DEMO.exams};
   if(a==='cands') return {cands:DEMO.cands[d.code]||[]};
@@ -355,6 +378,7 @@ function go(p){
   $('#compose').classList.toggle('on',p==='ai');
   $('main').scrollTo(0,0); hap();
   if(p==='recs') loadRecs();
+  if(p==='daily') loadDaily();
   if(p==='compat'){ if(cRoom) openRoom(cRoom); else compatHome(); }
 }
 document.addEventListener('click',e=>{
@@ -486,6 +510,48 @@ function getStartParam(){
   try{ const m=location.search.match(/[?&]startapp=([^&]*)/); if(m) return decodeURIComponent(m[1]); }catch(_){}
   return '';
 }
+
+
+/* ====== فعالیت‌های روزانه ====== */
+let DL=[],dSel=null,dSave=null;
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
+const tmin=t=>t?(+t.slice(0,2))*60+(+t.slice(3,5)):9999;
+const uid8=()=>Math.random().toString(36).slice(2,9);
+function dPersist(){ try{ localStorage.setItem('artemis_lists',JSON.stringify(DL)); }catch(_){} clearTimeout(dSave); dSave=setTimeout(()=>api('lists_save',{lists:DL}),500); }
+async function loadDaily(){
+  const box=$('#dBox'); if(!DL.length) box.innerHTML='<div class="skel"></div>';
+  const r=await api('lists_get');
+  if(r&&Array.isArray(r.lists)&&r.lists.length){ DL=r.lists; }
+  else if(!DL.length){ try{ DL=JSON.parse(localStorage.getItem('artemis_lists')||'[]'); }catch(_){ DL=[]; } }
+  if(!DL.length){ DL=[{id:uid8(),name:'برنامه‌ی امروز',items:[]}]; }
+  if(!DL.find(l=>l.id===dSel)) dSel=DL[0].id;
+  drawDaily();
+}
+function drawDaily(){
+  const box=$('#dBox'); const L=DL.find(l=>l.id===dSel)||DL[0]; const td=todayStr(), nm=nowMin();
+  const items=L.items.slice().sort((a,b)=>tmin(a.time)-tmin(b.time));
+  const doneN=items.filter(i=>i.done===td).length;
+  const nextId=(items.find(i=>i.done!==td&&i.time&&tmin(i.time)>=nm)||{}).id;
+  box.innerHTML=`<div class="chips">${DL.map(l=>`<button data-dl="${l.id}" class="${l.id===L.id?'on':''}">${esc(l.name)}</button>`).join('')}<button data-dnew="1">＋ لیست جدید</button></div>
+   <div class="card"><div class="row"><b style="font-size:15px">${esc(L.name)}</b><div class="sp"></div><button class="btn ghost" data-dren="1" style="padding:6px 12px">✏️</button><button class="btn ghost" data-ddel="1" style="padding:6px 12px">🗑</button></div>
+   <div class="row small" style="margin-top:10px"><span>${fa(doneN)} از ${fa(items.length)} انجام شد</span></div><div class="bar" style="margin-top:6px"><i style="width:${items.length?doneN/items.length*100:0}%"></i></div></div>
+   <div class="dform" style="margin-top:12px"><input id="dT" placeholder="کار جدید…" maxlength="120" style="flex:1 1 160px"><input id="dH" type="time" style="flex:0 0 120px"><button class="btn" id="dAdd">افزودن</button></div>
+   <div>${items.length?items.map(i=>{const dn=i.done===td, late=!dn&&i.time&&tmin(i.time)<nm; return `<div class="task${dn?' done':''}${i.id===nextId?' next':''}${late?' late':''}" data-id="${i.id}"><button class="ck" data-dck="${i.id}" aria-label="انجام شد">${dn?'✓':''}</button><div class="tt">${esc(i.t)}</div>${i.time?`<span class="tm">${i.time}${i.id===nextId?' ⏰':''}</span>`:''}<button class="rm" data-drm="${i.id}" aria-label="حذف">✕</button></div>`;}).join(''):'<div class="card"><p>هنوز کاری اضافه نکرده‌ای. بالا بنویس و ساعتش را بگذار.</p></div>'}</div>`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target; if(!t.closest('#p-daily')) return;
+  const L=DL.find(l=>l.id===dSel); const q=s=>t.closest(s);
+  if(q('[data-dl]')){ dSel=q('[data-dl]').dataset.dl; hap(); return drawDaily(); }
+  if(q('[data-dnew]')){ const n=(prompt('نام لیست جدید؟','لیست '+fa(DL.length+1))||'').trim(); if(!n) return; if(DL.length>=20) return toast('حداکثر ۲۰ لیست'); const l={id:uid8(),name:n.slice(0,40),items:[]}; DL.push(l); dSel=l.id; dPersist(); return drawDaily(); }
+  if(!L) return;
+  if(q('[data-dren]')){ const n=(prompt('نام جدید لیست؟',L.name)||'').trim(); if(!n) return; L.name=n.slice(0,40); dPersist(); return drawDaily(); }
+  if(q('[data-ddel]')){ if(!confirm('این لیست حذف شود؟')) return; DL=DL.filter(l=>l!==L); if(!DL.length) DL=[{id:uid8(),name:'برنامه‌ی امروز',items:[]}]; dSel=DL[0].id; dPersist(); return drawDaily(); }
+  if(q('#dAdd')){ const v=($('#dT').value||'').trim(); if(!v) return toast('عنوان کار را بنویس'); if(L.items.length>=80) return toast('حداکثر ۸۰ کار در هر لیست'); L.items.push({id:uid8(),t:v.slice(0,120),time:$('#dH').value||'',done:''}); hap(); dPersist(); return drawDaily(); }
+  if(q('[data-dck]')){ const i=L.items.find(x=>x.id===q('[data-dck]').dataset.dck); if(i){ i.done=(i.done===todayStr())?'':todayStr(); hap(); dPersist(); drawDaily(); } return; }
+  if(q('[data-drm]')){ L.items=L.items.filter(x=>x.id!==q('[data-drm]').dataset.drm); dPersist(); return drawDaily(); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&e.target.id==='dT'){ const b=$('#dAdd'); if(b) b.click(); } });
 
 /* ====== ضبط صدا ====== */
 let rec=null,recChunks=[],recTimer=null;
