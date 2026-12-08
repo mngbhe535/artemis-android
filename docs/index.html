@@ -247,7 +247,8 @@ nav button{min-height:48px}
     <button class="btn ghost" data-go="home" style="margin-bottom:12px">→ بازگشت</button>
     <h1>پروفایل 👤</h1><p>پر کردن همه‌ی فیلدها اختیاری است.</p>
     <div class="card" style="margin-top:14px">
-      <div class="row" style="gap:12px;margin-bottom:14px"><div class="ico" id="pAv" style="width:54px;height:54px;font-size:24px;border-radius:50%;overflow:hidden">👤</div><div><b id="pTg">—</b><p id="pTg2"></p></div></div>
+      <div class="row" style="gap:12px;margin-bottom:14px"><div class="ico" id="pAv" style="width:72px;height:72px;font-size:30px;border-radius:50%;overflow:hidden;cursor:pointer;flex:0 0 auto" title="تغییر عکس">👤</div><div><b id="pTg">—</b><p id="pTg2"></p><div class="row" style="gap:6px;margin-top:6px"><button class="btn ghost" id="pPhotoBtn" style="padding:5px 12px;font-size:12px">📷 عکس</button><button class="btn ghost" id="pPhotoDel" style="padding:5px 12px;font-size:12px">حذف عکس</button></div><input type="file" id="pFile" accept="image/*" style="display:none"></div></div>
+      <label class="small" for="pUn">آیدی ربات (یکتا)</label><input id="pUn" class="pin" dir="ltr" maxlength="21" placeholder="@my_id" autocapitalize="none" autocomplete="off"><p style="font-size:11px;margin:4px 0 12px">حروف انگلیسی کوچک، عدد و _ ؛ ۳ تا ۲۰ کاراکتر؛ با حرف شروع شود.</p>
       <label class="small" for="pFn">نام</label><input id="pFn" class="pin" maxlength="40" autocomplete="given-name">
       <label class="small" for="pLn" style="display:block;margin-top:12px">نام خانوادگی</label><input id="pLn" class="pin" maxlength="40" autocomplete="family-name">
       <label class="small" for="pPh" style="display:block;margin-top:12px">شماره تلفن</label><input id="pPh" class="pin" type="tel" dir="ltr" maxlength="20" placeholder="+98 912 000 0000" autocomplete="tel">
@@ -375,7 +376,7 @@ async function demoApi(a,d){
   if(a==='recs_gen') return {items:(DEMO.recs[d.kind]||[])};
   if(a==='fav_toggle'){ DEMO.favs=DEMO.favs||[]; const id=d.kind+'|'+d.t,i=DEMO.favs.findIndex(x=>x.id===id); if(i>=0)DEMO.favs.splice(i,1); else DEMO.favs.push({id,kind:d.kind,t:d.t,d:d.d}); return {favs:DEMO.favs}; }
   if(a==='room_list') return {rooms:[]};
-  if(a==='profile_get') return {profile:{fn:'',ln:'',ph:''}};
+  if(a==='profile_get') return {profile:{fn:'',ln:'',ph:'',photo:'',uname:''}};
   if(a==='profile_save') return {ok:true};
   if(a==='lists_get') return {lists:[]};
   if(a==='lists_save') return {ok:true};
@@ -573,22 +574,52 @@ document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&e.target.
 
 
 /* ====== پروفایل ====== */
+let pPhoto=undefined, pTgPhoto='';
+function setAv(src){ const av=$('#pAv'); av.textContent='👤'; if(src){ const im=new Image(); im.style.cssText='width:100%;height:100%;object-fit:cover'; im.onload=()=>{ av.textContent=''; av.appendChild(im); }; im.src=src; } }
 async function loadProfile(){
   const u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
   $('#pTg').textContent=[u.first_name,u.last_name].filter(Boolean).join(' ')||'کاربر تلگرام';
   $('#pTg2').textContent=(u.username?'@'+u.username+' · ':'')+(u.id?'شناسه '+u.id:'');
-  if(u.photo_url){ const im=new Image(); im.src=u.photo_url; im.style.cssText='width:100%;height:100%;object-fit:cover'; im.onload=()=>{ $('#pAv').textContent=''; $('#pAv').appendChild(im); }; }
+  pTgPhoto=u.photo_url||''; pPhoto=undefined; setAv(pTgPhoto);
   const r=await api('profile_get'); const P=(r&&r.profile)||{};
-  $('#pFn').value=P.fn||''; $('#pLn').value=P.ln||''; $('#pPh').value=P.ph||'';
+  $('#pFn').value=P.fn||''; $('#pLn').value=P.ln||''; $('#pPh').value=P.ph||''; $('#pUn').value=P.uname?'@'+P.uname:'';
+  if(P.photo) setAv(P.photo);
+}
+function resizePhoto(file){
+  return new Promise((ok,no)=>{
+    const fr=new FileReader(); fr.onerror=no;
+    fr.onload=()=>{ const im=new Image(); im.onerror=no; im.onload=()=>{
+      const S=256, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d');
+      const m=Math.min(im.width,im.height), sx=(im.width-m)/2, sy=(im.height-m)/2;
+      x.fillStyle='#fff'; x.fillRect(0,0,S,S); x.drawImage(im,sx,sy,m,m,0,0,S,S);
+      let q=.82, d=c.toDataURL('image/jpeg',q); while(d.length>55000&&q>.35){ q-=.1; d=c.toDataURL('image/jpeg',q); }
+      d.length>59000?no(new Error('big')):ok(d); };
+      im.src=fr.result; };
+    fr.readAsDataURL(file);
+  });
 }
 async function saveProfile(clear){
   const fn=clear?'':$('#pFn').value.trim(), ln=clear?'':$('#pLn').value.trim(), ph=clear?'':$('#pPh').value.trim();
+  const un=clear?'':$('#pUn').value.trim().replace(/^@/,'').toLowerCase();
   if(ph&&!/^\+?\d[\d\s-]{5,18}$/.test(ph)) return toast('شماره تلفن معتبر نیست');
-  const r=await api('profile_save',{fn,ln,ph});
-  if(r&&r.ok){ toast(clear?'اطلاعات پاک شد':'پروفایل ذخیره شد ✅'); if(clear){ $('#pFn').value=$('#pLn').value=$('#pPh').value=''; } else if(fn) $('#hi').textContent='سلام '+fn+' 👋'; hap('medium'); }
-  else toast(r&&r.error==='bad phone'?'شماره تلفن معتبر نیست':'ذخیره نشد؛ دوباره امتحان کن');
+  if(un&&!/^[a-z][a-z0-9_]{2,19}$/.test(un)) return toast('آیدی معتبر نیست؛ حروف انگلیسی کوچک، عدد و _ و حداقل ۳ کاراکتر');
+  const data={fn,ln,ph,uname:un}; if(clear) data.photo=''; else if(pPhoto!==undefined) data.photo=pPhoto;
+  const r=await api('profile_save',data);
+  if(r&&r.ok){ toast(clear?'اطلاعات پاک شد':'پروفایل ذخیره شد ✅'); if(clear){ ['#pFn','#pLn','#pPh','#pUn'].forEach(q=>$(q).value=''); pPhoto=undefined; setAv(pTgPhoto); } else { pPhoto=undefined; if(fn) $('#hi').textContent='سلام '+fn+' 👋'; } hap('medium'); }
+  else { const er=r&&r.error; toast(er==='bad phone'?'شماره تلفن معتبر نیست':er==='taken'?'این آیدی قبلاً گرفته شده؛ آیدی دیگری انتخاب کن':er==='bad uname'?'آیدی معتبر نیست':er==='bad photo'?'عکس مناسب نیست؛ عکس دیگری انتخاب کن':'ذخیره نشد؛ دوباره امتحان کن'); }
 }
-document.addEventListener('click',e=>{ if(e.target.closest('#pSave')) saveProfile(false); if(e.target.closest('#pClear')&&confirm('اطلاعات پروفایل پاک شود؟')) saveProfile(true); });
+document.addEventListener('click',e=>{
+  if(e.target.closest('#pSave')) saveProfile(false);
+  if(e.target.closest('#pClear')&&confirm('اطلاعات پروفایل پاک شود؟')) saveProfile(true);
+  if(e.target.closest('#pAv')||e.target.closest('#pPhotoBtn')) $('#pFile').click();
+  if(e.target.closest('#pPhotoDel')){ pPhoto=''; setAv(pTgPhoto); toast('عکس حذف می‌شود؛ ذخیره را بزن'); }
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='pFile'||!e.target.files[0]) return;
+  try{ pPhoto=await resizePhoto(e.target.files[0]); setAv(pPhoto); toast('عکس آماده شد؛ ذخیره را بزن'); }catch(_){ toast('این عکس خوانده نشد'); }
+  e.target.value='';
+});
+$('#pUn').addEventListener('input',e=>{ e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9_@]/g,''); });
 
 /* ====== ضبط صدا ====== */
 let rec=null,recChunks=[],recTimer=null;
