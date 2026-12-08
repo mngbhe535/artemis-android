@@ -1019,8 +1019,8 @@ function renderQ(){
   if(t.kind==='g'){
     body=`<div class="qtxt">${esc(q.q)}</div><div class="list">`+q.o.map((o,k)=>`<button class="opt${sel===k?' sel':''}" data-k="${k}"><span class="let">${'ابجد'[k]}</span><span>${esc(o[1])}</span></button>`).join('')+'</div>';
   } else {
-    const L=[['الف','کاملاً شبیه الف'],['الف','بیشتر شبیه الف'],['ب','بیشتر شبیه ب'],['ب','کاملاً شبیه ب']];
-    body=`<div class="qtxt">شما بیشتر شبیه کدام توصیف هستید؟</div><div class="ab"><b>الف</b>${esc(q.a)}</div><div class="ab"><b>ب</b>${esc(q.b)}</div><div class="list" style="margin-top:14px">`+L.map((l,k)=>`<button class="opt${sel===k?' sel':''}" data-k="${k}"><span class="let">${l[0]}</span><span>${l[1]}</span></button>`).join('')+'</div>';
+    const L=[['ا','همیشه'],['ب','گاهی اوقات'],['ج','بعضی وقت‌ها'],['د','اصلاً']];
+    body=`<div class="qtxt">توصیف «الف» چند وقت درباره‌ی شما صدق می‌کند؟</div><div class="ab"><b>الف</b>${esc(q.a)}</div><div class="ab"><b>ب</b>${esc(q.b)}</div><div class="list" style="margin-top:14px">`+L.map((l,k)=>`<button class="opt${sel===k?' sel':''}" data-k="${k}"><span class="let">${l[0]}</span><span>${l[1]}</span></button>`).join('')+'</div>';
   }
   tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><div class="sp"><div class="row small"><span>سؤال ${fa(t.i+1)} از ${fa(n)}</span><div class="sp"></div><span>${fa(pct)}٪</span></div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div></div></div>
     <div class="qa${t._dir==='prev'?' prev':t._dir==='same'?' same':''}">${body}</div>
