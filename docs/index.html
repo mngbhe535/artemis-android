@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>آرتمیس — مینی‌اپ شخصیت‌شناسی</title>
+<script>(function(){try{var n=navigator,low=(n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4);if(/Android/i.test(n.userAgent)||low)document.documentElement.classList.add('lite');}catch(e){}})();</script>
 <style>
 :root{
   --bg:#090a1c;--bg2:#12132b;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);
@@ -391,6 +392,20 @@ nav button.on span{animation:navBounce .6s var(--spring) both}
   .ico.i3,.tile .ico.i3,.ico.i3::after,.rec::after,.rec .em,.rec .heart.on,#recTabs button,#recPref .ico{animation-play-state:paused!important}
   body.lp .ico.i3,body.lp .tile .ico.i3,body.lp .ico.i3::after,body.lp .rec::after,body.lp .rec .em,body.lp .rec .heart.on,body.lp #recTabs button,body.lp #recPref .ico{animation-play-state:running!important}
 }
+
+/* نسخه‌ی سبک (اندروید / گوشی‌های ضعیف) */
+.lite body::before,.lite body::after{animation:none!important;filter:blur(60px);width:260px;height:260px}
+.lite .card,.lite nav,.lite .toast,.lite .compose{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.lite .card{background:var(--bg2)}
+.lite .card::before,.lite .rec::after,.lite .ico.i3::after,.lite .btn::after{display:none!important}
+.lite .hero,.lite .big,.lite .btn:not(.ghost),.lite .sec,.lite .card h2,.lite .card h3,.lite .rec .em,.lite .rec .heart.on,.lite #recTabs button,.lite #recPref .ico,.lite .ico.i3,.lite .tile .ico.i3,.lite .bar>i::after,.lite .skel,.lite nav button.on span{animation:none!important}
+.lite .sec,.lite .card h2,.lite .card h3{background:none;-webkit-text-fill-color:currentColor}
+.lite .page.on{animation:riseIn .3s ease both!important}
+.lite .page.on>*,.lite .list>*,.lite .rec,.lite .qa,.lite .opt{animation:none!important}
+.lite .ico.i3 svg,.lite nav button span.i3n svg{filter:none!important}
+.lite .hero{background-size:100% 100%!important}
+.lite .big{text-shadow:none}
+.lite .thead .bar>i{box-shadow:none}
 </style>
 </head>
 <body>
@@ -1237,7 +1252,7 @@ function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='�
 
 /* ====== جلوه‌های بیشتر: جرقه، حلقه، کانفتی، تیلت ====== */
 (function(){
-  const red=matchMedia('(prefers-reduced-motion:reduce)').matches; if(red) return;
+  const red=matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('lite'); if(red) return;
   const COL=['#ff5ea8','#7c5cff','#38d9ff','#ffd24a','#5cf2a0','#ff8a4c'];
   const mk=(c,x,y,vars)=>{const d=document.createElement('span');d.className=c;d.style.left=x+'px';d.style.top=y+'px';Object.keys(vars||{}).forEach(k=>d.style.setProperty(k,vars[k]));document.body.appendChild(d);setTimeout(()=>d.remove(),2400);return d;};
   window.burst=(x,y,n)=>{n=n||9;mk('fx-ring',x,y);for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.5,r=30+Math.random()*34;mk('fx-sp',x,y,{'--dx':Math.cos(a)*r+'px','--dy':Math.sin(a)*r+'px','--c1':COL[i%COL.length]});}};
@@ -1258,7 +1273,7 @@ function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='�
 
 /* ====== تکرار انیمیشن آیکون‌ها هر ۱۰ ثانیه ====== */
 (function(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('lite')) return;
   const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&e.offsetParent!==null;};
   function round(){
     const list=[...document.querySelectorAll('.ico.i3,nav .i3n')].filter(vis);
