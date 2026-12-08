@@ -68,6 +68,33 @@ nav button span.i3n{display:block;width:30px;height:30px;line-height:0}
 nav button span.i3n svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)) saturate(.55) brightness(.9);opacity:.8;transition:all .25s}
 nav button.on span.i3n svg{filter:drop-shadow(0 4px 6px rgba(var(--ar),.7)) saturate(1.2);opacity:1}
 @media (prefers-reduced-motion:reduce){.tile .ico.i3{animation:none}}
+.wk{display:flex;gap:6px;margin-bottom:12px}
+.wk button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:8px 0;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0}
+.wk button span{font-size:11px;color:var(--mut)}.wk button b{font-size:15px}
+.wk button.on{background:var(--g);color:#fff;border-color:transparent}.wk button.on span{color:#fff}
+.wk button.td:not(.on){border-color:var(--a)}
+.dayp{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dayp button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:99px;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}
+.dayp button.on{background:var(--g);color:#fff;border-color:transparent}
+.task.bad{border-color:rgba(239,68,68,.6)}.task.ok{border-color:rgba(34,197,94,.45)}.task.lock .ck{cursor:not-allowed}
+.task .ck.bad{background:#ef4444;border-color:transparent}.task .ck.ok{background:linear-gradient(135deg,#4ade80,#16a34a);border-color:transparent}
+.task.bad .tt{opacity:.85}.task.done .tt{text-decoration:none;opacity:1}
+
+@keyframes aBounce{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(-13px) scale(.92,1.1)}50%{transform:translateY(0) scale(1.15,.85)}70%{transform:translateY(-5px)}100%{transform:none}}
+@keyframes aWig{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(6deg)}}
+@keyframes aBeat{0%,100%{transform:scale(1)}20%{transform:scale(1.32)}40%{transform:scale(1.02)}60%{transform:scale(1.26)}}
+@keyframes aFlip{0%{transform:perspective(200px) rotateY(0)}100%{transform:perspective(200px) rotateY(360deg)}}
+@keyframes aSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes aPop{0%{transform:scale(1)}40%{transform:scale(1.42)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes aShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-6deg)}40%{transform:translateX(6px) rotate(6deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes aFlash{0%{filter:brightness(1)}30%{filter:brightness(2.4) drop-shadow(0 0 10px #ffe58a);transform:scale(1.25)}100%{filter:brightness(1);transform:none}}
+@keyframes aToss{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-16px) rotate(-24deg)}70%{transform:translateY(2px) rotate(8deg)}100%{transform:none}}
+@keyframes aSlide{0%{transform:translateX(0)}30%{transform:translateX(-14px) rotate(-8deg)}60%{transform:translateX(8px)}100%{transform:none}}
+.i3.play svg,.i3n.play svg{animation-duration:.75s;animation-timing-function:cubic-bezier(.3,.7,.4,1);animation-fill-mode:both;animation-iteration-count:1}
+.play[data-an=bounce] svg{animation-name:aBounce}.play[data-an=wig] svg{animation-name:aWig}.play[data-an=beat] svg{animation-name:aBeat}
+.play[data-an=flip] svg{animation-name:aFlip}.play[data-an=spin] svg{animation-name:aSpin}.play[data-an=pop] svg{animation-name:aPop}
+.play[data-an=shake] svg{animation-name:aShake}.play[data-an=flash] svg{animation-name:aFlash}.play[data-an=toss] svg{animation-name:aToss}.play[data-an=slide] svg{animation-name:aSlide}
+@media (prefers-reduced-motion:reduce){.i3.play svg,.i3n.play svg{animation:none!important}}
 .themes{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
 .themes button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline:0}
 .themes button.on{border-color:var(--text);box-shadow:0 0 0 3px var(--card2)}
@@ -229,7 +256,7 @@ nav button{min-height:48px}
       <div class="card tile" data-go="exams"><div class="ico">🏛</div><b>آزمون‌ها</b><p>کهن‌الگو و MBTI</p></div>
       <div class="card tile" data-go="ai"><div class="ico">🤖</div><b>گفتگو با AI</b><p>سؤال از تایپ خودت</p></div>
       <div class="card tile" data-go="compat"><div class="ico">💞</div><b>سازگاری</b><p>دوستانه و عاشقانه</p></div>
-      <div class="card tile" data-go="daily"><div class="ico">📅</div><b>فعالیت‌های روزانه</b><p>لیست کارها با ساعت</p></div>
+      <div class="card tile" data-go="daily"><div class="ico">📅</div><b>روزانه و هفتگی</b><p>برنامه‌ی کارها با ساعت</p></div>
       <div class="card tile" data-go="recs"><div class="ico">🎬</div><b>پیشنهادها</b><p>فیلم، آهنگ، مکان</p></div>
           </div>
     <h2 id="lastH" style="display:none">آخرین نتیجه‌ی تو</h2>
@@ -264,7 +291,7 @@ nav button{min-height:48px}
   </section>
 
   <section class="page" id="p-daily">
-    <h1>فعالیت‌های روزانه 📅</h1><p>چند لیست بساز و برای هر کار ساعت بگذار. تیک‌ها هر روز خودکار پاک می‌شوند. در بخش کارفرما می‌توانی برای کارآموزت کار تعریف کنی.</p>
+    <h1>فعالیت‌های روزانه و هفتگی 📅</h1><p>چند لیست بساز، برای هر کار ساعت و روزهای هفته بگذار. کاری که ساعتش بگذرد و انجام نشده باشد ✕ قرمز می‌خورد و دیگر قابل تغییر نیست.</p>
     <div class="tabs" id="dTabs" style="margin-top:14px"><button class="on" data-dtab="lists">📝 لیست‌های من</button><button data-dtab="jobs">💼 کارفرما / کارآموز</button></div>
     <div id="dBox"></div><div id="jBox" style="display:none"></div>
   </section>
@@ -306,7 +333,7 @@ nav button{min-height:48px}
   <button data-go="exams"><span>🏛</span>آزمون‌ها</button>
   <button data-go="ai"><span>🤖</span>گفتگو</button>
   <button data-go="compat"><span>💞</span>سازگاری</button>
-  <button data-go="daily"><span>📅</span>روزانه</button>
+  <button data-go="daily"><span>📅</span>برنامه</button>
   <button data-go="recs"><span>🎬</span>پیشنهاد</button>
 </nav>
 </div>
@@ -558,47 +585,76 @@ function getStartParam(){
 }
 
 
-/* ====== فعالیت‌های روزانه ====== */
-let DL=[],dSel=null,dSave=null;
-const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+/* ====== فعالیت‌های روزانه و هفتگی ====== */
+let DL=[],dSel=null,dSave=null,dDay=null,dNew=[],dTick=null;
+const WD=['شنبه','یک‌شنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayStr=()=>isoD(new Date());
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
 const tmin=t=>t?(+t.slice(0,2))*60+(+t.slice(3,5)):9999;
+const pdate=s=>new Date(s+'T12:00:00');
 const uid8=()=>Math.random().toString(36).slice(2,9);
+const fday=s=>{try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric'}).format(pdate(s));}catch(_){return s.slice(8);}};
+function weekDays(){ const t=new Date(); const st=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+1)%7),12); return Array.from({length:7},(_,i)=>{const d=new Date(st); d.setDate(st.getDate()+i); return isoD(d);}); }
+const dnOf=i=>Array.isArray(i.dn)?i.dn:(i.done?[i.done]:[]);
+function istate(i,ds){
+  if(i.cd&&ds<i.cd) return {st:'hide'};
+  if(i.days&&i.days.length&&i.days.indexOf((pdate(ds).getDay()+1)%7)<0) return {st:'hide'};
+  const td=todayStr(); const done=dnOf(i).indexOf(ds)>=0;
+  if(done) return {st:'ok',lock:ds<td||(ds===td&&!!i.time&&tmin(i.time)<=nowMin())};
+  if(ds>td) return {st:'wait',lock:true,why:'future'};
+  if(ds<td) return {st:'bad',lock:true};
+  if(i.time&&tmin(i.time)<=nowMin()){ if(i.cd===td&&i.cm!=null&&tmin(i.time)<=i.cm) return {st:'wait',lock:false}; return {st:'bad',lock:true}; }
+  return {st:'wait',lock:false};
+}
 function dPersist(){ try{ localStorage.setItem('artemis_lists',JSON.stringify(DL)); }catch(_){} clearTimeout(dSave); dSave=setTimeout(()=>api('lists_save',{lists:DL}),500); }
 async function loadDaily(){
   const box=$('#dBox'); if(!DL.length) box.innerHTML='<div class="skel"></div>';
   const r=await api('lists_get');
   if(r&&Array.isArray(r.lists)&&r.lists.length){ DL=r.lists; }
   else if(!DL.length){ try{ DL=JSON.parse(localStorage.getItem('artemis_lists')||'[]'); }catch(_){ DL=[]; } }
-  if(!DL.length){ DL=[{id:uid8(),name:'برنامه‌ی امروز',items:[]}]; }
+  if(!DL.length){ DL=[{id:uid8(),name:'برنامه‌ی من',items:[]}]; }
+  DL.forEach(l=>l.items.forEach(i=>{ if(!i.cd){ i.cd=todayStr(); i.cm=0; } if(!Array.isArray(i.dn)) i.dn=i.done?[i.done]:[]; if(!Array.isArray(i.days)) i.days=[]; }));
   if(!DL.find(l=>l.id===dSel)) dSel=DL[0].id;
+  if(!dDay) dDay=todayStr();
   drawDaily();
+  if(!dTick) dTick=setInterval(()=>{ const pg=$('#p-daily'); if(pg&&pg.classList.contains('on')&&dTab==='lists'&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))) drawDaily(); },30000);
 }
 function drawDaily(){
-  const box=$('#dBox'); const L=DL.find(l=>l.id===dSel)||DL[0]; const td=todayStr(), nm=nowMin();
-  const items=L.items.slice().sort((a,b)=>tmin(a.time)-tmin(b.time));
-  const doneN=items.filter(i=>i.done===td).length;
-  const nextId=(items.find(i=>i.done!==td&&i.time&&tmin(i.time)>=nm)||{}).id;
+  const box=$('#dBox'); if(!box||!DL.length) return; const L=DL.find(l=>l.id===dSel)||DL[0]; const td=todayStr(); const wk=weekDays();
+  const keepT=($('#dT')||{}).value||'';
+  const items=L.items.map(i=>({i,s:istate(i,dDay)})).filter(x=>x.s.st!=='hide').sort((a,b)=>tmin(a.i.time)-tmin(b.i.time));
+  const doneN=items.filter(x=>x.s.st==='ok').length;
+  const nowM=nowMin(); const nextId=dDay===td?(items.find(x=>x.s.st==='wait'&&x.i.time&&tmin(x.i.time)>nowM)||{i:{}}).i.id:null;
   box.innerHTML=`<div class="chips">${DL.map(l=>`<button data-dl="${l.id}" class="${l.id===L.id?'on':''}">${esc(l.name)}</button>`).join('')}<button data-dnew="1">＋ لیست جدید</button></div>
-   <div class="card"><div class="row"><b style="font-size:15px">${esc(L.name)}</b><div class="sp"></div><button class="btn ghost" data-dren="1" style="padding:6px 12px">✏️</button><button class="btn ghost" data-ddel="1" style="padding:6px 12px">🗑</button></div>
+   <div class="wk">${wk.map((d,i)=>`<button data-dday="${d}" class="${d===dDay?'on':''}${d===td?' td':''}"><span>${WD[i].slice(0,3)==='یک‌'?'۱ش':WD[i].slice(0,2)}</span><b>${fday(d)}</b></button>`).join('')}</div>
+   <div class="card"><div class="row"><b style="font-size:15px">${esc(L.name)} · ${WD[(pdate(dDay).getDay()+1)%7]}</b><div class="sp"></div><button class="btn ghost" data-dren="1" style="padding:6px 12px">✏️</button><button class="btn ghost" data-ddel="1" style="padding:6px 12px">🗑</button></div>
    <div class="row small" style="margin-top:10px"><span>${fa(doneN)} از ${fa(items.length)} انجام شد</span></div><div class="bar" style="margin-top:6px"><i style="width:${items.length?doneN/items.length*100:0}%"></i></div></div>
-   <div class="dform" style="margin-top:12px"><input id="dT" placeholder="کار جدید…" maxlength="120" style="flex:1 1 160px"><input id="dH" type="time" style="flex:0 0 120px"><button class="btn" id="dAdd">افزودن</button></div>
-   <div>${items.length?items.map(i=>{const dn=i.done===td, late=!dn&&i.time&&tmin(i.time)<nm; return `<div class="task${dn?' done':''}${i.id===nextId?' next':''}${late?' late':''}" data-id="${i.id}"><button class="ck" data-dck="${i.id}" aria-label="انجام شد">${dn?'✓':''}</button><div class="tt">${esc(i.t)}</div>${i.time?`<span class="tm">${i.time}${i.id===nextId?' ⏰':''}</span>`:''}<button class="rm" data-drm="${i.id}" aria-label="حذف">✕</button></div>`;}).join(''):'<div class="card"><p>هنوز کاری اضافه نکرده‌ای. بالا بنویس و ساعتش را بگذار.</p></div>'}</div>`;
+   <div class="card" style="margin-top:12px"><div class="dform"><input id="dT" placeholder="کار جدید…" maxlength="120" style="flex:1 1 160px" value="${esc(keepT)}"><input id="dH" type="time" style="flex:0 0 120px"></div>
+    <div class="dayp">${WD.map((w,i)=>`<button data-dpick="${i}" class="${dNew.indexOf(i)>=0?'on':''}">${w.slice(0,2)==='یک'?'۱ش':w.slice(0,2)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><span class="small">${dNew.length?'روزهای انتخاب‌شده':'هر روز هفته'}</span><div class="sp"></div><button class="btn" id="dAdd">افزودن</button></div></div>
+   <div style="margin-top:12px">${items.length?items.map(({i,s})=>{const lk=s.lock; return `<div class="task ${s.st}${lk?' lock':''}${i.id===nextId?' next':''}" data-id="${i.id}"><button class="ck ${s.st}" data-dck="${i.id}" aria-label="وضعیت">${s.st==='ok'?'✓':s.st==='bad'?'✕':''}</button><div class="tt">${esc(i.t)}<div class="small" style="opacity:.7">${i.days&&i.days.length?i.days.map(x=>WD[x]).join('، '):'هر روز'}</div></div>${i.time?`<span class="tm">${i.time}${i.id===nextId?' ⏰':''}</span>`:''}<button class="rm" data-drm="${i.id}" aria-label="حذف">🗑</button></div>`;}).join(''):'<div class="card"><p>برای این روز کاری نیست.</p></div>'}</div>`;
 }
 document.addEventListener('click',e=>{
-  const t=e.target; if(!t.closest('#p-daily')) return;
+  const t=e.target; if(!t.closest('#p-daily')||(typeof dTab!=='undefined'&&dTab!=='lists')) return;
   const L=DL.find(l=>l.id===dSel); const q=s=>t.closest(s);
   if(q('[data-dl]')){ dSel=q('[data-dl]').dataset.dl; hap(); return drawDaily(); }
+  if(q('[data-dday]')){ dDay=q('[data-dday]').dataset.dday; hap(); return drawDaily(); }
+  if(q('[data-dpick]')){ const k=+q('[data-dpick]').dataset.dpick; const x=dNew.indexOf(k); if(x>=0) dNew.splice(x,1); else dNew.push(k); const tv=($('#dT')||{}).value, hv=($('#dH')||{}).value; drawDaily(); if($('#dT')) $('#dT').value=tv||''; if($('#dH')) $('#dH').value=hv||''; return; }
   if(q('[data-dnew]')){ const n=(prompt('نام لیست جدید؟','لیست '+fa(DL.length+1))||'').trim(); if(!n) return; if(DL.length>=20) return toast('حداکثر ۲۰ لیست'); const l={id:uid8(),name:n.slice(0,40),items:[]}; DL.push(l); dSel=l.id; dPersist(); return drawDaily(); }
   if(!L) return;
   if(q('[data-dren]')){ const n=(prompt('نام جدید لیست؟',L.name)||'').trim(); if(!n) return; L.name=n.slice(0,40); dPersist(); return drawDaily(); }
-  if(q('[data-ddel]')){ if(!confirm('این لیست حذف شود؟')) return; DL=DL.filter(l=>l!==L); if(!DL.length) DL=[{id:uid8(),name:'برنامه‌ی امروز',items:[]}]; dSel=DL[0].id; dPersist(); return drawDaily(); }
-  if(q('#dAdd')){ const v=($('#dT').value||'').trim(); if(!v) return toast('عنوان کار را بنویس'); if(L.items.length>=80) return toast('حداکثر ۸۰ کار در هر لیست'); L.items.push({id:uid8(),t:v.slice(0,120),time:$('#dH').value||'',done:''}); hap(); dPersist(); return drawDaily(); }
-  if(q('[data-dck]')){ const i=L.items.find(x=>x.id===q('[data-dck]').dataset.dck); if(i){ i.done=(i.done===todayStr())?'':todayStr(); hap(); dPersist(); drawDaily(); } return; }
+  if(q('[data-ddel]')){ if(!confirm('این لیست حذف شود؟')) return; DL=DL.filter(l=>l!==L); if(!DL.length) DL=[{id:uid8(),name:'برنامه‌ی من',items:[]}]; dSel=DL[0].id; dPersist(); return drawDaily(); }
+  if(q('#dAdd')){ const v=($('#dT').value||'').trim(); if(!v) return toast('عنوان کار را بنویس'); if(L.items.length>=80) return toast('حداکثر ۸۰ کار در هر لیست'); L.items.push({id:uid8(),t:v.slice(0,120),time:$('#dH').value||'',done:'',dn:[],days:dNew.slice().sort(),cd:todayStr(),cm:nowMin()}); dNew=[]; hap(); dPersist(); return drawDaily(); }
+  if(q('[data-dck]')){
+    const i=L.items.find(x=>x.id===q('[data-dck]').dataset.dck); if(!i) return;
+    const s=istate(i,dDay);
+    if(s.lock){ return toast(s.why==='future'?'فقط کارهای امروز قابل علامت‌زدن هستند':s.st==='bad'?'ساعت این کار گذشته؛ ✕ قرمز قابل تغییر نیست':'این کار قفل شده است'); }
+    const dn=dnOf(i).slice(); const x=dn.indexOf(dDay); if(x>=0) dn.splice(x,1); else dn.push(dDay); i.dn=dn.sort().slice(-14); i.done=''; hap(); dPersist(); return drawDaily();
+  }
   if(q('[data-drm]')){ L.items=L.items.filter(x=>x.id!==q('[data-drm]').dataset.drm); dPersist(); return drawDaily(); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&e.target.id==='dT'){ const b=$('#dAdd'); if(b) b.click(); } });
-
 
 /* ====== پروفایل ====== */
 let pPhoto=undefined, pTgPhoto='';
@@ -1004,16 +1060,23 @@ document.addEventListener('click',e=>{ if(e.target.closest('#stG')) openTest('g'
    '💼':svg(L('<rect x="4" y="14" width="40" height="28" rx="7"/>','gA')+'<path d="M17 14v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3" stroke="url(#gGold)" stroke-width="4" fill="none" stroke-linecap="round"/>'+W('<rect x="21" y="25" width="6" height="6" rx="2"/>')),
    '✅':svg(L('<circle cx="24" cy="24" r="20"/>','gGreen')+'<path d="M14 25l7 7 14-15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
   };
+  const AN={'🏠':'bounce','🏛':'pop','🤖':'wig','💞':'beat','📅':'flip','🎬':'toss','👤':'pop','⚡':'flash','🧩':'spin','🎓':'toss','📩':'slide','🎯':'beat','💼':'shake','✅':'pop'};
   const key=t=>String(t||'').replace(/[️\s]/g,'');
   function up(root){
     (root||document).querySelectorAll('.ico:not(.i3),nav button>span:not(.i3n)').forEach(el=>{
       if(el.querySelector('svg')) return; const k=key(el.textContent); const v=ICONS[k]; if(!v) return;
       if(el.matches('nav button>span')){ el.classList.add('i3n'); } else { if(el.id==='pAv') return; el.classList.add('i3'); }
-      el.innerHTML=v;
+      el.dataset.an=AN[k]||'pop'; el.innerHTML=v;
     });
   }
   document.body.insertAdjacentHTML('beforeend',defs); up();
   let raf=0; new MutationObserver(()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; up(); }); }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('click',e=>{
+    const host=e.target.closest('nav button,.tile,.card[data-go],.ico.i3'); if(!host) return;
+    const ic=host.matches('.ico.i3,.i3n')?host:host.querySelector('.ico.i3,.i3n'); if(!ic) return;
+    ic.classList.remove('play'); void ic.offsetWidth; ic.classList.add('play');
+    setTimeout(()=>ic.classList.remove('play'),900);
+  },true);
   window.upgradeIcons=up;
 })();
 
