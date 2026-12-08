@@ -667,6 +667,7 @@ async function loadProfile(){
   const r=await api('profile_get'); const P=(r&&r.profile)||{};
   $('#pFn').value=P.fn||''; $('#pLn').value=P.ln||''; $('#pPh').value=P.ph||''; $('#pUn').value=P.uname?'@'+P.uname:'';
   if(P.photo) setAv(P.photo);
+  const pn=[P.fn,P.ln].filter(Boolean).join(' '); if(pn) $('#pTg').textContent=pn;
 }
 function resizePhoto(file){
   return new Promise((ok,no)=>{
@@ -688,7 +689,7 @@ async function saveProfile(clear){
   if(un&&!/^[a-z][a-z0-9_]{2,19}$/.test(un)) return toast('آیدی معتبر نیست؛ حروف انگلیسی کوچک، عدد و _ و حداقل ۳ کاراکتر');
   const data={fn,ln,ph,uname:un}; if(clear) data.photo=''; else if(pPhoto!==undefined) data.photo=pPhoto;
   const r=await api('profile_save',data);
-  if(r&&r.ok){ toast(clear?'اطلاعات پاک شد':'پروفایل ذخیره شد ✅'); if(clear){ ['#pFn','#pLn','#pPh','#pUn'].forEach(q=>$(q).value=''); pPhoto=undefined; setAv(pTgPhoto); } else { pPhoto=undefined; if(fn) $('#hi').textContent='سلام '+fn+' 👋'; } hap('medium'); }
+  if(r&&r.ok){ toast(clear?'اطلاعات پاک شد':'پروفایل ذخیره شد ✅'); if(clear){ ['#pFn','#pLn','#pPh','#pUn'].forEach(q=>$(q).value=''); pPhoto=undefined; setAv(pTgPhoto); } else { pPhoto=undefined; const nn=[fn,ln].filter(Boolean).join(' '); const tu=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{}; setHi(nn||tu.first_name||'دوست من'); try{ if(nn) localStorage.setItem('artemis_name',nn); else localStorage.removeItem('artemis_name'); }catch(_){} } hap('medium'); }
   else { const er=r&&r.error; toast(er==='bad phone'?'شماره تلفن معتبر نیست':er==='taken'?'این آیدی قبلاً گرفته شده؛ آیدی دیگری انتخاب کن':er==='bad uname'?'آیدی معتبر نیست':er==='bad photo'?'عکس مناسب نیست؛ عکس دیگری انتخاب کن':'ذخیره نشد؛ دوباره امتحان کن'); }
 }
 document.addEventListener('click',e=>{
@@ -1080,15 +1081,17 @@ document.addEventListener('click',e=>{ if(e.target.closest('#stG')) openTest('g'
   window.upgradeIcons=up;
 })();
 
+function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='سلام '+n+' 👋'; }
 /* ====== شروع ====== */
 (async()=>{
   await tgReady;
   const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-  $('#hi').textContent='سلام '+((u&&u.first_name)||'دوست من')+' 👋';
+  let cached=''; try{ cached=localStorage.getItem('artemis_name')||''; }catch(_){}
+  setHi(cached||((u&&u.first_name)||'دوست من'));
   const st=document.getElementById('stat'); if(st) st.textContent=tgNote;
   loadResult();
   const sp=getStartParam(); if(/^room_[A-Za-z0-9]{4,8}$/.test(sp)){ cRoom=sp.slice(5).toUpperCase(); go('compat'); }
-  api('me').then(m=>{ if(m&&m.name&&!(u&&u.first_name)) $('#hi').textContent='سلام '+m.name+' 👋'; });
+  api('profile_get').then(r=>{ const P=(r&&r.profile)||{}; const n=[P.fn,P.ln].filter(Boolean).join(' ').trim(); if(n){ setHi(n); try{localStorage.setItem('artemis_name',n);}catch(_){} } else { try{localStorage.removeItem('artemis_name');}catch(_){} setHi((u&&u.first_name)||'دوست من'); } });
 })();
 </script>
 </body>
