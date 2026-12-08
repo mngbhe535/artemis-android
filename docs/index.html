@@ -42,6 +42,8 @@ details.acc .accb{padding:0 14px 14px}
 .task .rm{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;padding:4px}
 .dform{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .dform input{border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:12px;padding:11px 14px;font:inherit;font-size:14px;outline:0}
+.pin{display:block;width:100%;border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;outline:0;margin-top:6px}
+.pin:focus{border-color:var(--a)}
 .themes{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
 .themes button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline:0}
 .themes button.on{border-color:var(--text);box-shadow:0 0 0 3px var(--card2)}
@@ -190,7 +192,7 @@ nav button{min-height:48px}
   <section class="page on" id="p-home">
     <div class="row" style="margin-bottom:14px">
       <div><h1 id="hi">سلام 👋</h1><p>به دنیای کهن‌الگوها و شخصیت خوش آمدی</p></div>
-      <div class="sp"></div><button class="btn ghost" id="themeBtn" style="padding:10px 12px">🌓</button>
+      <div class="sp"></div><button class="btn ghost" id="profBtn" data-go="profile" style="padding:10px 12px;margin-left:6px" aria-label="پروفایل">👤</button><button class="btn ghost" id="themeBtn" style="padding:10px 12px">🌓</button>
     </div>
     <div class="card hero">
       <h1 style="color:#fff">خودت را بهتر بشناس</h1>
@@ -239,6 +241,19 @@ nav button{min-height:48px}
   <section class="page" id="p-daily">
     <h1>فعالیت‌های روزانه 📅</h1><p>چند لیست بساز و برای هر کار ساعت بگذار. تیک‌ها هر روز خودکار پاک می‌شوند.</p>
     <div id="dBox" style="margin-top:14px"></div>
+  </section>
+
+  <section class="page" id="p-profile">
+    <button class="btn ghost" data-go="home" style="margin-bottom:12px">→ بازگشت</button>
+    <h1>پروفایل 👤</h1><p>پر کردن همه‌ی فیلدها اختیاری است.</p>
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="gap:12px;margin-bottom:14px"><div class="ico" id="pAv" style="width:54px;height:54px;font-size:24px;border-radius:50%;overflow:hidden">👤</div><div><b id="pTg">—</b><p id="pTg2"></p></div></div>
+      <label class="small" for="pFn">نام</label><input id="pFn" class="pin" maxlength="40" autocomplete="given-name">
+      <label class="small" for="pLn" style="display:block;margin-top:12px">نام خانوادگی</label><input id="pLn" class="pin" maxlength="40" autocomplete="family-name">
+      <label class="small" for="pPh" style="display:block;margin-top:12px">شماره تلفن</label><input id="pPh" class="pin" type="tel" dir="ltr" maxlength="20" placeholder="+98 912 000 0000" autocomplete="tel">
+      <div class="row" style="margin-top:16px;gap:8px"><button class="btn" id="pSave" style="flex:1">ذخیره</button><button class="btn ghost" id="pClear">پاک کردن</button></div>
+      <p style="margin-top:12px;font-size:11px">اطلاعات فقط روی سرور خودت ذخیره می‌شود و به کس دیگری نشان داده نمی‌شود. نام تو در گفتگو با هوش مصنوعی و گروه‌های سازگاری استفاده می‌شود.</p>
+    </div>
   </section>
 
   <!-- RECS -->
@@ -360,6 +375,8 @@ async function demoApi(a,d){
   if(a==='recs_gen') return {items:(DEMO.recs[d.kind]||[])};
   if(a==='fav_toggle'){ DEMO.favs=DEMO.favs||[]; const id=d.kind+'|'+d.t,i=DEMO.favs.findIndex(x=>x.id===id); if(i>=0)DEMO.favs.splice(i,1); else DEMO.favs.push({id,kind:d.kind,t:d.t,d:d.d}); return {favs:DEMO.favs}; }
   if(a==='room_list') return {rooms:[]};
+  if(a==='profile_get') return {profile:{fn:'',ln:'',ph:''}};
+  if(a==='profile_save') return {ok:true};
   if(a==='lists_get') return {lists:[]};
   if(a==='lists_save') return {ok:true};
   if(a==='prefs_save') return {ok:true};
@@ -379,6 +396,7 @@ function go(p){
   $('main').scrollTo(0,0); hap();
   if(p==='recs') loadRecs();
   if(p==='daily') loadDaily();
+  if(p==='profile') loadProfile();
   if(p==='compat'){ if(cRoom) openRoom(cRoom); else compatHome(); }
 }
 document.addEventListener('click',e=>{
@@ -552,6 +570,25 @@ document.addEventListener('click',e=>{
   if(q('[data-drm]')){ L.items=L.items.filter(x=>x.id!==q('[data-drm]').dataset.drm); dPersist(); return drawDaily(); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&e.target.id==='dT'){ const b=$('#dAdd'); if(b) b.click(); } });
+
+
+/* ====== پروفایل ====== */
+async function loadProfile(){
+  const u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
+  $('#pTg').textContent=[u.first_name,u.last_name].filter(Boolean).join(' ')||'کاربر تلگرام';
+  $('#pTg2').textContent=(u.username?'@'+u.username+' · ':'')+(u.id?'شناسه '+u.id:'');
+  if(u.photo_url){ const im=new Image(); im.src=u.photo_url; im.style.cssText='width:100%;height:100%;object-fit:cover'; im.onload=()=>{ $('#pAv').textContent=''; $('#pAv').appendChild(im); }; }
+  const r=await api('profile_get'); const P=(r&&r.profile)||{};
+  $('#pFn').value=P.fn||''; $('#pLn').value=P.ln||''; $('#pPh').value=P.ph||'';
+}
+async function saveProfile(clear){
+  const fn=clear?'':$('#pFn').value.trim(), ln=clear?'':$('#pLn').value.trim(), ph=clear?'':$('#pPh').value.trim();
+  if(ph&&!/^\+?\d[\d\s-]{5,18}$/.test(ph)) return toast('شماره تلفن معتبر نیست');
+  const r=await api('profile_save',{fn,ln,ph});
+  if(r&&r.ok){ toast(clear?'اطلاعات پاک شد':'پروفایل ذخیره شد ✅'); if(clear){ $('#pFn').value=$('#pLn').value=$('#pPh').value=''; } else if(fn) $('#hi').textContent='سلام '+fn+' 👋'; hap('medium'); }
+  else toast(r&&r.error==='bad phone'?'شماره تلفن معتبر نیست':'ذخیره نشد؛ دوباره امتحان کن');
+}
+document.addEventListener('click',e=>{ if(e.target.closest('#pSave')) saveProfile(false); if(e.target.closest('#pClear')&&confirm('اطلاعات پروفایل پاک شود؟')) saveProfile(true); });
 
 /* ====== ضبط صدا ====== */
 let rec=null,recChunks=[],recTimer=null;
