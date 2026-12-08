@@ -385,6 +385,12 @@ nav button.on span{animation:navBounce .6s var(--spring) both}
 #recQuiz .opt{animation:optIn .45s var(--spring) backwards}
 #recQuiz .opt:nth-of-type(2){animation-delay:.06s}#recQuiz .opt:nth-of-type(3){animation-delay:.12s}#recQuiz .opt:nth-of-type(4){animation-delay:.18s}#recQuiz .opt:nth-of-type(5){animation-delay:.24s}#recQuiz .opt:nth-of-type(6){animation-delay:.3s}
 @media (prefers-reduced-motion:reduce){.ico.i3::after,.rec::after,.rec .em,.rec .heart.on,#recTabs button,#recPref .ico{animation:none!important}}
+
+/* موبایل: حرکت‌های تکرارشونده فقط هر ۴۰ ثانیه یک‌بار */
+@media (pointer:coarse),(max-width:700px){
+  .ico.i3,.tile .ico.i3,.ico.i3::after,.rec::after,.rec .em,.rec .heart.on,#recTabs button,#recPref .ico{animation-play-state:paused!important}
+  body.lp .ico.i3,body.lp .tile .ico.i3,body.lp .ico.i3::after,body.lp .rec::after,body.lp .rec .em,body.lp .rec .heart.on,body.lp #recTabs button,body.lp #recPref .ico{animation-play-state:running!important}
+}
 </style>
 </head>
 <body>
@@ -1222,12 +1228,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('#stG')) openTest('g'
   }
   document.body.insertAdjacentHTML('beforeend',defs); up();
   let raf=0; new MutationObserver(()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; up(); }); }).observe(document.body,{childList:true,subtree:true});
-  document.addEventListener('click',e=>{
-    const host=e.target.closest('nav button,.tile,.card[data-go],.ico.i3'); if(!host) return;
-    const ic=host.matches('.ico.i3,.i3n')?host:host.querySelector('.ico.i3,.i3n'); if(!ic) return;
-    ic.classList.remove('play'); void ic.offsetWidth; ic.classList.add('play');
-    setTimeout(()=>ic.classList.remove('play'),900);
-  },true);
+
   window.upgradeIcons=up;
 })();
 
@@ -1241,11 +1242,7 @@ function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='�
   const mk=(c,x,y,vars)=>{const d=document.createElement('span');d.className=c;d.style.left=x+'px';d.style.top=y+'px';Object.keys(vars||{}).forEach(k=>d.style.setProperty(k,vars[k]));document.body.appendChild(d);setTimeout(()=>d.remove(),2400);return d;};
   window.burst=(x,y,n)=>{n=n||9;mk('fx-ring',x,y);for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.5,r=30+Math.random()*34;mk('fx-sp',x,y,{'--dx':Math.cos(a)*r+'px','--dy':Math.sin(a)*r+'px','--c1':COL[i%COL.length]});}};
   window.confetti=()=>{const w=innerWidth;for(let i=0;i<46;i++){setTimeout(()=>{const x=w*(.2+Math.random()*.6);mk('fx-cf',x,innerHeight*.28,{'--dx':(Math.random()-.5)*w*.7+'px','--dy':(innerHeight*.5+Math.random()*innerHeight*.35)+'px','--rt':(Math.random()*900-450)+'deg','--c1':COL[i%COL.length]});},i*14);}};
-  document.addEventListener('pointerdown',e=>{
-    const t=e.target.closest('.btn,.tile,nav button,.heart,.opt,.chips button,.tabs button,.ico'); if(!t) return;
-    burst(e.clientX,e.clientY,t.matches('.opt,nav button')?6:9);
-    const ic=t.querySelector('.ico.i3')||(t.matches('.ico')?t:null); if(ic){ic.classList.remove('wg');void ic.offsetWidth;ic.classList.add('wg');setTimeout(()=>ic.classList.remove('wg'),750);}
-  },{passive:true});
+
   let tl=null;
   document.addEventListener('pointermove',e=>{
     const c=e.target.closest&&e.target.closest('.card'); if(tl&&tl!==c){tl.classList.remove('tilt');tl.style.removeProperty('--rx');tl.style.removeProperty('--ry');tl=null;}
@@ -1267,19 +1264,13 @@ function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='�
     const list=[...document.querySelectorAll('.ico.i3,nav .i3n')].filter(vis);
     list.forEach((e,i)=>setTimeout(()=>{e.classList.remove('play');void e.offsetWidth;e.classList.add('play');setTimeout(()=>e.classList.remove('play'),900);},i*170+Math.random()*120));
   }
-  setInterval(()=>{ if(!document.hidden) round(); },10000);
+  const mob=()=>matchMedia('(pointer:coarse),(max-width:700px)').matches; let tick=0;
+  setInterval(()=>{ tick++; if(document.hidden) return; if(mob()){ if(tick%4) return; document.body.classList.add('lp'); setTimeout(()=>document.body.classList.remove('lp'),10000); } round(); },10000);
   setTimeout(round,1200);
 })();
 
 /* ====== ریپل لمسی ====== */
-document.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('.btn,.opt,.tabs button,.chips button,.wk button,.dayp button,.tile,nav button,.heart'); if(!el) return;
-  const r=el.getBoundingClientRect(); const d=document.createElement('span'); d.className='fx-rip';
-  d.style.left=(e.clientX-r.left)+'px'; d.style.top=(e.clientY-r.top)+'px';
-  const sz=Math.max(r.width,r.height)/36*1.1; d.style.setProperty('--s',sz);
-  if(getComputedStyle(el).position==='static') el.style.position='relative';
-  el.appendChild(d); setTimeout(()=>d.remove(),700);
-},{passive:true});
+
 
 /* ====== شروع ====== */
 (async()=>{
