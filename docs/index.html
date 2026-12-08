@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>آرتمیس — مینی‌اپ شخصیت‌شناسی</title>
-<script>(function(){try{var n=navigator,low=(n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4);if(/Android/i.test(n.userAgent)||low)document.documentElement.classList.add('lite');}catch(e){}})();</script>
+<script>(function(){try{var n=navigator,low=(n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4);if(/Android/i.test(n.userAgent)||/\(LOW\)|\(AVERAGE\)/.test(n.userAgent)||low)document.documentElement.classList.add('lite');}catch(e){}})();</script>
 <style>
 :root{
   --bg:#090a1c;--bg2:#12132b;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);
@@ -406,6 +406,14 @@ nav button.on span{animation:navBounce .6s var(--spring) both}
 .lite .hero{background-size:100% 100%!important}
 .lite .big{text-shadow:none}
 .lite .thead .bar>i{box-shadow:none}
+
+/* لایت سخت: حذف کامل انیمیشن و جلوه‌های سنگین */
+.lite *,.lite *::before,.lite *::after{animation:none!important;transition-duration:.12s!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;will-change:auto!important}
+.lite body::before,.lite body::after{display:none!important}
+.lite svg,.lite .ico,.lite .btn,.lite .card,.lite .hero,.lite nav,.lite .tile{filter:none!important}
+.lite .card,.lite .btn,.lite nav,.lite .hero,.lite .opt,.lite .ico.i3{box-shadow:none!important}
+.lite .sec,.lite .card h2,.lite .card h3{background:none!important;-webkit-text-fill-color:currentColor!important}
+.lite .skel{background:rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
