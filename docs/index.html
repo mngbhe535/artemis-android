@@ -223,9 +223,11 @@ nav button{min-height:48px}
 
   <!-- RECS -->
   <section class="page" id="p-recs">
-    <h1>پیشنهادها</h1><p>بر پایهٔ تایپ شخصیتی تو</p>
+    <h1 id="recH">پیشنهادها</h1><p>بر پایهٔ تایپ شخصیتی تو</p>
     <div class="tabs" id="recTabs" style="margin-top:14px"><button class="on" data-k="film">🎬 فیلم</button><button data-k="song">🎵 آهنگ</button><button data-k="place">📍 مکان</button><button data-k="fav">❤️ مورد علاقه</button></div>
+    <div id="recPref"></div>
     <div class="list" id="recList"></div>
+    <div id="recQuiz" style="display:none"></div>
   </section>
 
   <!-- PANEL -->
@@ -337,6 +339,7 @@ async function demoApi(a,d){
   if(a==='recs_gen') return {items:(DEMO.recs[d.kind]||[])};
   if(a==='fav_toggle'){ DEMO.favs=DEMO.favs||[]; const id=d.kind+'|'+d.t,i=DEMO.favs.findIndex(x=>x.id===id); if(i>=0)DEMO.favs.splice(i,1); else DEMO.favs.push({id,kind:d.kind,t:d.t,d:d.d}); return {favs:DEMO.favs}; }
   if(a==='room_list') return {rooms:[]};
+  if(a==='prefs_save') return {ok:true};
   if(a==='exams') return {exams:DEMO.exams};
   if(a==='cands') return {cands:DEMO.cands[d.code]||[]};
   if(a==='save_test') return {analysis:'🎭 تایپ شما: نمونه\nاین تحلیل نمایشی است؛ با اتصال سرور، تحلیل واقعی هوش مصنوعی اینجا نمایش داده می‌شود.\n✅ نقاط قوت: ...\n⚠️ نقاط ضعف: ...'};
@@ -518,7 +521,7 @@ const EM={film:'🎬',song:'🎵',place:'📍'};
 const isFav=(k,t)=>favs.some(f=>f.id===k+'|'+t);
 async function loadRecs(){
   if(!recData){ $('#recList').innerHTML='<div class="skel"></div><div class="skel"></div>'; const r=await api('recs'); recData=r||{}; favs=recData.favs||[]; }
-  drawRecs();
+  drawPref(); drawRecs();
   if(recKind!=='fav' && !(recData[recKind]||[]).length && recData.hasTest!==false) genRecs(recKind);
 }
 function card(k,x){const f=isFav(k,x.t);return `<div class="card rec"><div class="em">${EM[k]||'✨'}</div><div class="sp"><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><button class="heart${f?' on':''}" data-k="${k}" data-t="${esc(x.t)}" data-d="${esc(x.d)}" aria-label="علاقه‌مندی">${f?'♥':'♡'}</button></div>`;}
@@ -542,6 +545,50 @@ async function genRecs(kind){
   else toast('پیشنهاد دریافت نشد؛ دوباره امتحان کن');
   if(recKind===kind||recKind==='fav') drawRecs();
 }
+
+/* ====== پرسشنامه‌ی سلیقه (۱۰ سؤال) ====== */
+const PQ=[
+ ['ژانر فیلم موردعلاقه‌ات کدام است؟',['درام و احساسی','اکشن و ماجراجویی','علمی‌تخیلی و فانتزی','کمدی و شاد','معمایی و جنایی','ترسناک']],
+ ['ریتم فیلم و موسیقی مناسب تو چیست؟',['آرام و عمیق','پرانرژی و تند','متعادل','بسته به حالم']],
+ ['موسیقی فارسی یا خارجی؟',['بیشتر فارسی','بیشتر خارجی','هر دو یکسان']],
+ ['کدام سبک موسیقی را بیشتر گوش می‌دهی؟',['پاپ','راک و متال','کلاسیک و سنتی','الکترونیک','رپ و هیپ‌هاپ','جاز و بلوز']],
+ ['مکان ایده‌آل برای وقت‌گذراندن؟',['طبیعت و کوه','دریا و ساحل','شهرهای تاریخی','کافه و شهر پرجنب‌وجوش']],
+ ['چه سفری را ترجیح می‌دهی؟',['آرام و خلوت','ماجراجویانه','فرهنگی و تاریخی','راحت و لوکس']],
+ ['وقتی خسته‌ای چه می‌کنی؟',['تنهایی و آرامش','بیرون رفتن با دوستان','فیلم و سریال','ورزش و حرکت']],
+ ['فیلم‌های چه دوره‌ای را بیشتر دوست داری؟',['کلاسیک و قدیمی','سال‌های ۲۰۰۰ تا ۲۰۱۵','تازه و جدید','فرقی ندارد']],
+ ['پایان داستان را چطور دوست داری؟',['خوش و امیدوارانه','باز و فکربرانگیز','تلخ و واقع‌گرایانه','غافلگیرکننده']],
+ ['چقدر دنبال چیزهای تازه و ناشناخته‌ای؟',['فقط مشهورها','ترکیبی از هر دو','بیشتر ناشناخته‌ها']]
+];
+let PA=[],PI=0;
+function drawPref(){
+  const b=$('#recPref'); if(!b) return;
+  const has=recData&&recData.hasPrefs;
+  b.innerHTML=`<div class="card row" style="margin-bottom:12px"><div class="ico" style="background:var(--g)">🎯</div><div><b>${has?'سلیقه‌ات ثبت شده ✅':'پیشنهادهای دقیق‌تر می‌خواهی؟'}</b><p>${has?'می‌توانی پاسخ‌هایت را عوض کنی.':'با پاسخ به ۱۰ سؤال کوتاه، پیشنهادها به سلیقه‌ی خودت نزدیک‌تر می‌شوند.'}</p></div><div class="sp"></div><button class="btn ghost" id="prefGo" style="padding:8px 14px">${has?'ویرایش':'شروع'}</button></div>`;
+}
+function showQuiz(on){ ['recPref','recList','recTabs'].forEach(i=>{const e=document.getElementById(i); if(e) e.style.display=on?'none':'';}); $('#recQuiz').style.display=on?'':'none'; }
+function drawPQ(){
+  const [q,o]=PQ[PI]; const sel=PA[PI];
+  $('#recQuiz').innerHTML=`<div class="card"><div class="row small"><span>سؤال ${fa(PI+1)} از ${fa(PQ.length)}</span><div class="sp"></div><button class="btn ghost" id="pqx" style="padding:4px 12px">✕ انصراف</button></div>
+   <div class="bar" style="margin:10px 0 14px"><i style="width:${(PI+1)/PQ.length*100}%"></i></div>
+   <h2 style="margin:0 0 12px;font-size:16px">${esc(q)}</h2>
+   <div class="list">${o.map((t,i)=>`<button class="opt${sel===t?' sel':''}" data-pa="${i}"><span class="let">${fa(i+1)}</span><span>${esc(t)}</span></button>`).join('')}</div>
+   <div class="row" style="margin-top:14px;gap:8px">${PI?'<button class="btn ghost" id="pqb">→ قبلی</button>':''}<div class="sp"></div>${PI===PQ.length-1?`<button class="btn" id="pqn" ${sel?'':'disabled'}>✅ ثبت و پیشنهاد جدید</button>`:`<button class="btn" id="pqn" ${sel?'':'disabled'}>بعدی ←</button>`}</div></div>`;
+}
+document.addEventListener('click',async e=>{
+  const t=e.target; if(!t.closest('#p-recs')) return;
+  if(t.closest('#prefGo')){ PA=[]; PI=0; showQuiz(true); drawPQ(); hap(); return; }
+  if(t.closest('#pqx')){ showQuiz(false); return; }
+  const o=t.closest('[data-pa]'); if(o){ PA[PI]=PQ[PI][1][+o.dataset.pa]; hap(); drawPQ(); if(PI<PQ.length-1) setTimeout(()=>{ if(PA[PI]){PI++;drawPQ();} },260); return; }
+  if(t.closest('#pqb')){ PI=Math.max(0,PI-1); drawPQ(); return; }
+  if(t.closest('#pqn')){
+    if(PI<PQ.length-1){ PI++; drawPQ(); return; }
+    const btn=t.closest('#pqn'); btn.disabled=true; btn.textContent='در حال ذخیره…';
+    const r=await api('prefs_save',{answers:PQ.map((x,i)=>({q:x[0],a:PA[i]||''}))});
+    if(r&&r.ok){ toast('سلیقه‌ات ذخیره شد 🎯'); recData=recData||{}; recData.hasPrefs=true; ['film','song','place'].forEach(k=>recData[k]=[]); showQuiz(false); drawPref(); drawRecs(); if(recKind!=='fav') genRecs(recKind); }
+    else { btn.disabled=false; btn.textContent='✅ ثبت و پیشنهاد جدید'; toast('ذخیره نشد؛ دوباره امتحان کن'); }
+  }
+});
+
 $('#recTabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; recKind=b.dataset.k; $$('#recTabs button').forEach(x=>x.classList.toggle('on',x===b)); hap(); loadRecs();};
 $('#recList').addEventListener('click',async e=>{
   const h=e.target.closest('.heart'); if(!h) return;
