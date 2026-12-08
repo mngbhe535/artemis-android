@@ -54,6 +54,20 @@ details.acc .accb{padding:0 14px 14px}
 .jrep textarea{width:100%;min-height:80px;border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;outline:0;resize:vertical}
 .btn.sm{padding:6px 12px;font-size:12px}
 .mic2.rec{background:#ef4444!important;color:#fff!important}
+
+/* ===== آیکون‌های سه‌بعدی ===== */
+.ico.i3{background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 55%,rgba(0,0,0,.12))!important;border:1px solid rgba(255,255,255,.2);box-shadow:0 12px 22px -10px rgba(var(--ar),.7),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -4px 8px rgba(0,0,0,.28);position:relative;overflow:visible}
+.ico.i3 svg{width:68%;height:68%;display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));transition:transform .25s}
+.hero .hico.i3{background:none!important;border:0!important;box-shadow:none!important;border-radius:0}
+.hero .hico.i3 svg{width:100%;height:100%}
+.tile .ico.i3{width:54px;height:54px;border-radius:18px;animation:fl 4.5s ease-in-out infinite}
+.tile:nth-child(2n) .ico.i3{animation-delay:-1.2s}.tile:nth-child(3n) .ico.i3{animation-delay:-2.4s}
+.tile:hover .ico.i3 svg,.card:hover>.ico.i3 svg{transform:translateY(-2px) scale(1.12) rotate(-4deg)}
+@keyframes fl{50%{transform:translateY(-4px)}}
+nav button span.i3n{display:block;width:30px;height:30px;line-height:0}
+nav button span.i3n svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)) saturate(.55) brightness(.9);opacity:.8;transition:all .25s}
+nav button.on span.i3n svg{filter:drop-shadow(0 4px 6px rgba(var(--ar),.7)) saturate(1.2);opacity:1}
+@media (prefers-reduced-motion:reduce){.tile .ico.i3{animation:none}}
 .themes{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
 .themes button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline:0}
 .themes button.on{border-color:var(--text);box-shadow:0 0 0 3px var(--card2)}
@@ -73,7 +87,8 @@ p{margin:0;color:var(--mut);font-size:13px;line-height:1.8}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .hero{background:var(--g);color:#fff;border:0;position:relative;overflow:hidden;padding:22px 18px}
 .hero p{color:rgba(255,255,255,.88)}
-.hero::after{content:"🏛";position:absolute;left:-6px;bottom:-22px;font-size:110px;opacity:.18}
+.hero .hico{position:absolute;left:10px;bottom:-14px;width:120px;height:120px;opacity:.55;transform:rotate(-8deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));pointer-events:none}
+.hero .hico svg{width:100%;height:100%}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;font-size:14px;color:#fff;background:var(--g);cursor:pointer;transition:transform .15s}
 .btn:active{transform:scale(.96)}
 .btn.ghost{background:var(--card2);color:var(--text)}
@@ -202,9 +217,9 @@ nav button{min-height:48px}
   <section class="page on" id="p-home">
     <div class="row" style="margin-bottom:14px">
       <div><h1 id="hi">سلام 👋</h1><p>به دنیای کهن‌الگوها و شخصیت خوش آمدی</p></div>
-      <div class="sp"></div><button class="btn ghost" id="profBtn" data-go="profile" style="padding:10px 12px;margin-left:6px" aria-label="پروفایل">👤</button><button class="btn ghost" id="themeBtn" style="padding:10px 12px">🌓</button>
+      <div class="sp"></div><button class="btn ghost" id="profBtn" data-go="profile" style="padding:10px 12px;margin-left:6px" aria-label="پروفایل"><span class="ico" style="width:26px;height:26px;background:none;font-size:18px">👤</span></button><button class="btn ghost" id="themeBtn" style="padding:10px 12px">🌓</button>
     </div>
-    <div class="card hero">
+    <div class="card hero"><div class="hico ico" aria-hidden="true">🏛</div>
       <h1 style="color:#fff">خودت را بهتر بشناس</h1>
       <p>آزمون کهن‌الگوهای یونان و MBTI، تحلیل با هوش مصنوعی و پیشنهاد فیلم و آهنگ — همه در یک جا.</p>
       <div style="margin-top:14px;display:flex;gap:8px"><button class="btn ghost" style="background:rgba(255,255,255,.22);color:#fff" data-go="exams">شروع آزمون</button></div>
@@ -957,6 +972,50 @@ async function finishTest(){
   TT=null;
 }
 document.addEventListener('click',e=>{ if(e.target.closest('#stG')) openTest('g'); if(e.target.closest('#stM')) openTest('m'); });
+
+
+/* ====== آیکون‌های سه‌بعدی (SVG) ====== */
+(function(){
+  const defs=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+   <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--b)"/><stop offset="1" style="stop-color:var(--a)"/></linearGradient>
+   <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--c)"/><stop offset="1" style="stop-color:var(--a)"/></linearGradient>
+   <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient>
+   <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa3b5"/><stop offset="1" stop-color="#f43f5e"/></linearGradient>
+   <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7f3b8"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+   <linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs></svg>`;
+  const L=(shapes,fill)=>`<g fill="#000" opacity=".3" transform="translate(0 2.8)">${shapes}</g><g fill="url(#${fill})" stroke="rgba(255,255,255,.55)" stroke-width=".9">${shapes}</g><g fill="url(#gW)" opacity=".7">${shapes}</g>`;
+  const W=(x,o)=>`<g fill="#fff" opacity="${o||.95}">${x}</g>`;
+  const svg=x=>`<svg viewBox="0 0 48 48" aria-hidden="true">${x}</svg>`;
+  const H='<path d="M24 41C10 31 6 24 6 17a9 9 0 0 1 17-4l1 2 1-2a9 9 0 0 1 17 4c0 7-4 14-18 24Z"/>';
+  const ICONS={
+   '🏠':svg(L('<path d="M24 5 3 24h7v16a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3V24h7Z"/>','gA')+W('<rect x="20" y="29" width="8" height="14" rx="2.5"/>')),
+   '🏛':svg(L('<path d="M24 4 5 15h38Z"/>','gA')+L('<rect x="8" y="19" width="7" height="19" rx="2.5"/><rect x="20.5" y="19" width="7" height="19" rx="2.5"/><rect x="33" y="19" width="7" height="19" rx="2.5"/>','gB')+L('<rect x="4" y="39" width="40" height="6" rx="3"/>','gA')),
+   '🤖':svg(L('<path d="M11 6h26a7 7 0 0 1 7 7v15a7 7 0 0 1-7 7H25l-9 8v-8h-5a7 7 0 0 1-7-7V13a7 7 0 0 1 7-7Z"/>','gA')+W('<circle cx="16" cy="21" r="3"/><circle cx="24" cy="21" r="3"/><circle cx="32" cy="21" r="3"/>')),
+   '💞':svg(`<g transform="translate(-3 -3) scale(.95)">${L(H,'gRed')}</g><g transform="translate(17 12) scale(.62)">${L(H,'gA')}</g>`),
+   '📅':svg(L('<rect x="5" y="9" width="38" height="34" rx="8"/>','gA')+L('<path d="M5 17a8 8 0 0 1 8-8h22a8 8 0 0 1 8 8v3H5Z"/>','gRed')+L('<rect x="13" y="3" width="5" height="11" rx="2.5"/><rect x="30" y="3" width="5" height="11" rx="2.5"/>','gGold')+'<path d="M15 32l6 6 12-13" stroke="#fff" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+   '🎬':svg(L('<rect x="5" y="18" width="38" height="25" rx="6"/>','gA')+L('<path d="M5 13 40 4l3 9-35 9Z"/>','gGold')+W('<path d="M20 25v13l11-6.5Z"/>')),
+   '👤':svg(L('<circle cx="24" cy="14" r="9.5"/>','gA')+L('<path d="M6 44a18 15 0 0 1 36 0Z"/>','gB')),
+   '⚡':svg(L('<path d="M28 3 8 27h13l-4 18 23-27H26Z"/>','gGold')),
+   '🧩':svg(L('<path d="M7 13h13a5 5 0 1 1 10 0h11v11a5 5 0 1 0 0 10v10H30a5 5 0 1 0-10 0H7Z"/>','gB')),
+   '🎓':svg(L('<path d="M24 6 2 18l22 12 22-12Z"/>','gA')+L('<path d="M11 26v10c0 5 26 5 26 0V26L24 33Z"/>','gB')),
+   '📩':svg(L('<rect x="4" y="10" width="40" height="29" rx="7"/>','gA')+'<path d="M8 15l16 13 16-13" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+   '🎯':svg(L('<circle cx="24" cy="24" r="20"/>','gRed')+W('<circle cx="24" cy="24" r="13"/>',.92)+L('<circle cx="24" cy="24" r="7"/>','gRed')),
+   '💼':svg(L('<rect x="4" y="14" width="40" height="28" rx="7"/>','gA')+'<path d="M17 14v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3" stroke="url(#gGold)" stroke-width="4" fill="none" stroke-linecap="round"/>'+W('<rect x="21" y="25" width="6" height="6" rx="2"/>')),
+   '✅':svg(L('<circle cx="24" cy="24" r="20"/>','gGreen')+'<path d="M14 25l7 7 14-15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+  };
+  const key=t=>String(t||'').replace(/[️\s]/g,'');
+  function up(root){
+    (root||document).querySelectorAll('.ico:not(.i3),nav button>span:not(.i3n)').forEach(el=>{
+      if(el.querySelector('svg')) return; const k=key(el.textContent); const v=ICONS[k]; if(!v) return;
+      if(el.matches('nav button>span')){ el.classList.add('i3n'); } else { if(el.id==='pAv') return; el.classList.add('i3'); }
+      el.innerHTML=v;
+    });
+  }
+  document.body.insertAdjacentHTML('beforeend',defs); up();
+  let raf=0; new MutationObserver(()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; up(); }); }).observe(document.body,{childList:true,subtree:true});
+  window.upgradeIcons=up;
+})();
 
 /* ====== شروع ====== */
 (async()=>{
