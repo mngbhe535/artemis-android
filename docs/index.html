@@ -44,6 +44,16 @@ details.acc .accb{padding:0 14px 14px}
 .dform input{border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:12px;padding:11px 14px;font:inherit;font-size:14px;outline:0}
 .pin{display:block;width:100%;border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;outline:0;margin-top:6px}
 .pin:focus{border-color:var(--a)}
+.jt{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;margin-bottom:8px;flex-wrap:wrap}
+.jt .tt{flex:1 1 180px;font-size:14px;line-height:1.7;word-break:break-word}
+.jt .tm{font-size:12px;color:var(--mut)}
+.mk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#fff;flex:0 0 auto;font-weight:700}
+.mk.ok{background:#22c55e}.mk.bad{background:#ef4444}.mk.wait{background:var(--card2);color:var(--mut)}
+.jt.bad{border-color:rgba(239,68,68,.6)}.jt.ok{border-color:rgba(34,197,94,.5)}
+.jrep{width:100%;margin-top:4px}
+.jrep textarea{width:100%;min-height:80px;border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;outline:0;resize:vertical}
+.btn.sm{padding:6px 12px;font-size:12px}
+.mic2.rec{background:#ef4444!important;color:#fff!important}
 .themes{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
 .themes button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline:0}
 .themes button.on{border-color:var(--text);box-shadow:0 0 0 3px var(--card2)}
@@ -239,8 +249,9 @@ nav button{min-height:48px}
   </section>
 
   <section class="page" id="p-daily">
-    <h1>فعالیت‌های روزانه 📅</h1><p>چند لیست بساز و برای هر کار ساعت بگذار. تیک‌ها هر روز خودکار پاک می‌شوند.</p>
-    <div id="dBox" style="margin-top:14px"></div>
+    <h1>فعالیت‌های روزانه 📅</h1><p>چند لیست بساز و برای هر کار ساعت بگذار. تیک‌ها هر روز خودکار پاک می‌شوند. در بخش کارفرما می‌توانی برای کارآموزت کار تعریف کنی.</p>
+    <div class="tabs" id="dTabs" style="margin-top:14px"><button class="on" data-dtab="lists">📝 لیست‌های من</button><button data-dtab="jobs">💼 کارفرما / کارآموز</button></div>
+    <div id="dBox"></div><div id="jBox" style="display:none"></div>
   </section>
 
   <section class="page" id="p-profile">
@@ -347,7 +358,7 @@ const tgReady = new Promise(res => {
 const $ = (s,e=document)=>e.querySelector(s), $$ = (s,e=document)=>[...e.querySelectorAll(s)];
 const fa = n => String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const toast = t => { const e=$('#toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),2200); };
+const toast = (t,ms) => { const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.remove('on'),ms||2200); };
 const hap = (k='light') => { try{ tg && tg.HapticFeedback.impactOccurred(k); }catch(e){} };
 
 /* ====== لایهٔ API (با حالت نمایشی) ====== */
@@ -379,6 +390,7 @@ async function demoApi(a,d){
   if(a==='profile_get') return {profile:{fn:'',ln:'',ph:'',photo:'',uname:''}};
   if(a==='profile_save') return {ok:true};
   if(a==='lists_get') return {lists:[]};
+  if(a==='job_overview') return {links:[],tasks:[]};
   if(a==='lists_save') return {ok:true};
   if(a==='prefs_save') return {ok:true};
   if(a==='exams') return {exams:DEMO.exams};
@@ -620,6 +632,112 @@ document.addEventListener('change',async e=>{
   e.target.value='';
 });
 $('#pUn').addEventListener('input',e=>{ e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9_@]/g,''); });
+
+
+/* ====== کارفرما / کارآموز ====== */
+let JO={links:[],tasks:[]},jOpen=null,jRep=null,jFile=null,dTab='lists',jTimer=null;
+const dKey=(d,t)=>new Date(d+'T'+(t||'23:59')+':00').getTime();
+function jState(t){ if(t.st==='done') return 'ok'; return dKey(t.date,t.time)<Date.now()?'bad':'wait'; }
+const jMark=st=>`<span class="mk ${st}">${st==='ok'?'✓':st==='bad'?'✕':'⏳'}</span>`;
+const jSort=a=>a.slice().sort((x,y)=>dKey(x.date,x.time||'00:00')-dKey(y.date,y.time||'00:00'));
+const fdate=d=>{try{return new Intl.DateTimeFormat('fa-IR',{month:'long',day:'numeric',weekday:'short'}).format(new Date(d+'T12:00:00'));}catch(_){return d;}};
+async function loadJobs(quiet){
+  if(!quiet) $('#jBox').innerHTML='<div class="skel"></div>';
+  const r=await api('job_overview'); if(r&&r.links) JO=r;
+  drawJobs();
+}
+function micBtn(id){ return `<button class="btn ghost sm mic2" data-jmic="${id}" aria-label="ضبط صدا">🎤</button>`; }
+function drawJobs(){
+  const box=$('#jBox'); if(!box||dTab!=='jobs') return;
+  const emp=JO.links.filter(l=>l.role==='emp'), pend=JO.links.filter(l=>l.role==='tr'&&l.st==='pending'), trs=JO.links.filter(l=>l.role==='tr'&&l.st==='ok');
+  if(jOpen){ const L=JO.links.find(l=>l.id===jOpen&&l.role==='emp'); if(L&&L.st==='ok') return drawEmp(L); jOpen=null; }
+  const myT=jSort(JO.tasks.filter(t=>trs.some(l=>l.id===t.link)));
+  const nameOf=id=>(JO.links.find(l=>l.id===id)||{}).other||'';
+  box.innerHTML=`
+   <h2 style="margin-top:6px">👔 کارآموزان من</h2>
+   <div class="card"><p>آیدی ربات کارآموز را وارد کن تا درخواست همکاری برایش برود. بعد از تأیید او اضافه می‌شود.</p>
+    <div class="row" style="margin-top:10px;gap:8px"><input id="jUn" class="pin" dir="ltr" placeholder="@trainee_id" maxlength="21" style="margin:0;flex:1" autocapitalize="none"><button class="btn" id="jInv">ارسال درخواست</button></div></div>
+   <div style="margin-top:10px">${emp.length?emp.map(l=>`<div class="card row" style="margin-bottom:8px"><div class="ico" style="background:var(--g)">🎓</div><div><b>${esc(l.other)}</b><p>${l.uname?'@'+esc(l.uname)+' · ':''}${l.st==='ok'?'فعال':'منتظر تأیید'}</p></div><div class="sp"></div>${l.st==='ok'?`<button class="btn sm" data-jopen="${l.id}">کارها</button>`:''}<button class="btn ghost sm" data-junl="${l.id}" style="margin-right:6px">✕</button></div>`).join(''):'<div class="card"><p>هنوز کارآموزی اضافه نکرده‌ای.</p></div>'}</div>
+   <h2>🎓 به‌عنوان کارآموز</h2>
+   ${pend.map(l=>`<div class="card row" style="margin-bottom:8px;border-color:var(--a)"><div class="ico" style="background:var(--g)">📩</div><div><b>${esc(l.other)}</b><p>می‌خواهد کارفرمای تو باشد</p></div><div class="sp"></div><button class="btn sm" data-jres="${l.id}" data-acc="1">قبول</button><button class="btn ghost sm" data-jres="${l.id}" data-acc="0" style="margin-right:6px">رد</button></div>`).join('')}
+   ${trs.length?`<div class="chips">${trs.map(l=>`<button data-junl="${l.id}" title="قطع همکاری">👔 ${esc(l.other)} ✕</button>`).join('')}</div>`:''}
+   ${myT.length?myT.map(t=>{const st=jState(t); const open=jRep===t.id; return `<div class="jt ${st==='ok'?'ok':st==='bad'?'bad':''}">${jMark(st)}<div class="tt">${esc(t.t)}<div class="tm">${esc(nameOf(t.link))} · ${esc(fdate(t.date))}${t.time?' · '+t.time:''}${t.rep?' · گزارش ارسال شد':''}</div></div>
+     <button class="btn ghost sm" data-jdone="${t.id}" data-v="${t.st==='done'?0:1}">${t.st==='done'?'↩ برگشت':'✔ انجام شد'}</button><button class="btn sm" data-jrep="${t.id}">📤 ارسال به کارفرما</button>
+     ${open?`<div class="jrep"><textarea id="jRepT" placeholder="گزارش یا توضیح کار…"></textarea><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${micBtn('jRepT')}<button class="btn ghost sm" id="jFileBtn">📎 پیوست</button><span class="small" id="jFileN"></span><input type="file" id="jFile" style="display:none"><div class="sp"></div><button class="btn sm" id="jSend" data-t="${t.id}">ارسال</button></div></div>`:''}</div>`;}).join(''):(trs.length?'<div class="card"><p>فعلاً کاری برایت تعریف نشده.</p></div>':'')}
+   <button class="btn ghost" id="jRef" style="margin-top:8px">🔄 به‌روزرسانی</button>`;
+}
+function drawEmp(L){
+  const T=jSort(JO.tasks.filter(t=>t.link===L.id)); const td=new Date(); const iso=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');
+  const keep=($('#jNT')||{}).value||'';
+  $('#jBox').innerHTML=`<button class="btn ghost" id="jBack" style="margin-bottom:12px">→ بازگشت</button>
+   <div class="card"><b style="font-size:15px">🎓 ${esc(L.other)}</b><p>${L.uname?'@'+esc(L.uname):''}</p></div>
+   <div class="card" style="margin-top:12px"><b>➕ کار یا پروژه‌ی جدید</b>
+    <input id="jNT" class="pin" placeholder="شرح کار (بنویس یا با 🎤 بگو)…" maxlength="400" value="${esc(keep)}">
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${micBtn('jNT')}<input id="jND" type="date" class="pin" value="${iso}" style="margin:0;flex:1 1 140px"><input id="jNH" type="time" class="pin" style="margin:0;flex:0 0 120px"><button class="btn" id="jAdd">افزودن</button></div></div>
+   <div style="margin-top:12px">${T.length?T.map(t=>{const st=jState(t); return `<div class="jt ${st==='ok'?'ok':st==='bad'?'bad':''}">${jMark(st)}<div class="tt">${esc(t.t)}<div class="tm">${esc(fdate(t.date))}${t.time?' · '+t.time:''} · ${st==='ok'?'انجام شد':st==='bad'?'انجام نشد':'در انتظار'}</div>${t.rep?`<div class="small" style="margin-top:6px;color:var(--text)">📝 ${esc(t.rep)}</div>`:''}</div><button class="btn ghost sm" data-jdel="${t.id}">🗑</button></div>`;}).join(''):'<div class="card"><p>هنوز کاری تعریف نکرده‌ای.</p></div>'}</div>`;
+}
+let jrec=null;
+async function jVoice(btn){
+  const id=btn.dataset.jmic; const target=document.getElementById(id);
+  if(jrec){ try{jrec.stop();}catch(_){} return; }
+  if(!navigator.mediaDevices||!window.MediaRecorder) return toast('این دستگاه ضبط صدا را پشتیبانی نمی‌کند');
+  let st; try{ st=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ return toast('اجازه‌ی میکروفون داده نشد'); }
+  const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const ch=[]; jrec=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);
+  jrec.ondataavailable=e=>{ if(e.data&&e.data.size) ch.push(e.data); };
+  jrec.onstop=async()=>{
+    btn.classList.remove('rec'); btn.textContent='🎤'; st.getTracks().forEach(t=>t.stop());
+    const type=(jrec&&jrec.mimeType)||mt||'audio/webm'; jrec=null;
+    const blob=new Blob(ch,{type}); if(blob.size<1500) return toast('صدا خیلی کوتاه بود');
+    toast('در حال تبدیل صدا به متن…');
+    const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=no;fr.readAsDataURL(blob);});
+    const r=await api('voice',{audio:b64,mime:type});
+    if(r&&r.text){ const t=document.getElementById(id); if(t){ t.value=(t.value?t.value+' ':'')+r.text; } toast('متن آماده شد ✏️'); } else toast('متن صدا تشخیص داده نشد');
+  };
+  jrec.start(); btn.classList.add('rec'); btn.textContent='⏹'; hap('medium');
+  setTimeout(()=>{ try{jrec&&jrec.stop();}catch(_){} },60000);
+}
+function jRead(file){
+  return new Promise((ok,no)=>{
+    if(file.size>5.5*1024*1024&&!/^image\//.test(file.type)) return no(new Error('big'));
+    const fr=new FileReader(); fr.onerror=no;
+    fr.onload=()=>{
+      if(!/^image\/(jpeg|png|webp)/.test(file.type)) return ok({data:fr.result,name:file.name,mime:file.type||'application/octet-stream'});
+      const im=new Image(); im.onerror=no; im.onload=()=>{ const k=Math.min(1,1280/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); ok({data:c.toDataURL('image/jpeg',.8),name:(file.name||'photo').replace(/\.\w+$/,'')+'.jpg',mime:'image/jpeg'}); }; im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+document.addEventListener('click',async e=>{
+  const t=e.target; if(!t.closest('#p-daily')) return; const q=s=>t.closest(s);
+  if(q('[data-dtab]')){ dTab=q('[data-dtab]').dataset.dtab; $$('#dTabs button').forEach(b=>b.classList.toggle('on',b===q('[data-dtab]'))); $('#dBox').style.display=dTab==='lists'?'':'none'; $('#jBox').style.display=dTab==='jobs'?'':'none'; clearInterval(jTimer); if(dTab==='jobs'){ loadJobs(); jTimer=setInterval(()=>{ if(dTab==='jobs'&&!jRep&&!jrec&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))) loadJobs(true); },30000); } return; }
+  if(dTab!=='jobs') return;
+  if(q('[data-jmic]')) return jVoice(q('[data-jmic]'));
+  if(q('#jInv')){ const v=($('#jUn').value||'').trim().replace(/^@/,'').toLowerCase(); if(!v) return toast('آیدی کارآموز را وارد کن'); const r=await api('job_invite',{uname:v}); const er=r&&r.error; if(r&&r.ok){ toast('درخواست ارسال شد ✅'); loadJobs(true); } else toast(er==='notfound'?'کاربری با این آیدی پیدا نشد':er==='self'?'این آیدی خود توست':er==='exists'?'قبلاً برای او درخواست فرستاده‌ای':er==='limit'?'سقف کارآموزان پر شده':'ارسال نشد؛ دوباره امتحان کن'); return; }
+  if(q('[data-jopen]')){ jOpen=q('[data-jopen]').dataset.jopen; return drawJobs(); }
+  if(q('#jBack')){ jOpen=null; return drawJobs(); }
+  if(q('[data-junl]')){ if(!confirm('همکاری و همه‌ی کارهای این ارتباط حذف شود؟')) return; await api('job_unlink',{id:q('[data-junl]').dataset.junl}); jOpen=null; return loadJobs(true); }
+  if(q('[data-jres]')){ const b=q('[data-jres]'); await api('job_respond',{id:b.dataset.jres,accept:b.dataset.acc==='1'}); toast(b.dataset.acc==='1'?'همکاری تأیید شد ✅':'درخواست رد شد'); return loadJobs(true); }
+  if(q('#jAdd')){ const txt=($('#jNT').value||'').trim(); if(!txt) return toast('شرح کار را بنویس'); const r=await api('job_add',{link:jOpen,t:txt,date:$('#jND').value,time:$('#jNH').value}); if(r&&r.ok){ hap(); $('#jNT').value=''; toast('کار اضافه شد ✅'); loadJobs(true); } else toast('افزودن ناموفق بود'); return; }
+  if(q('[data-jdel]')){ await api('job_del',{id:q('[data-jdel]').dataset.jdel}); return loadJobs(true); }
+  if(q('[data-jdone]')){ const b=q('[data-jdone]'); hap(); await api('job_done',{id:b.dataset.jdone,done:b.dataset.v==='1'}); return loadJobs(true); }
+  if(q('[data-jrep]')){ jRep=(jRep===q('[data-jrep]').dataset.jrep)?null:q('[data-jrep]').dataset.jrep; jFile=null; return drawJobs(); }
+  if(q('#jFileBtn')) return $('#jFile').click();
+  if(q('#jSend')){
+    const b=q('#jSend'), txt=($('#jRepT').value||'').trim(); if(!txt&&!jFile) return toast('گزارش یا فایل را وارد کن');
+    b.disabled=true; b.textContent='در حال ارسال…';
+    const r=await api('job_deliver',{id:b.dataset.t,text:txt,file:jFile?jFile.data:'',fname:jFile?jFile.name:'',mime:jFile?jFile.mime:''});
+    if(r&&r.ok){ toast(r.sent?'برای کارفرما در تلگرام ارسال شد ✅':'ثبت شد، ولی به تلگرام کارفرما نرسید؛ او باید یک‌بار ربات را استارت کرده باشد',4200); jRep=null; jFile=null; loadJobs(true); }
+    else { b.disabled=false; b.textContent='ارسال'; toast(r&&r.error==='bigfile'?'فایل خیلی بزرگ است':'ارسال ناموفق بود'); }
+    return;
+  }
+  if(q('#jRef')) return loadJobs();
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='jFile'||!e.target.files[0]) return;
+  try{ jFile=await jRead(e.target.files[0]); const n=$('#jFileN'); if(n) n.textContent='📎 '+jFile.name; }catch(_){ toast('فایل خوانده نشد یا بزرگ‌تر از ۵ مگابایت است'); }
+  e.target.value='';
+});
 
 /* ====== ضبط صدا ====== */
 let rec=null,recChunks=[],recTimer=null;
