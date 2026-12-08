@@ -340,6 +340,51 @@ nav button.on span{animation:navBounce .6s var(--spring) both}
 .testing .qa .ab{animation:riseIn .5s var(--spring) backwards}.testing .qa .ab:nth-of-type(2){animation-delay:.08s}
 .thead .bar>i{box-shadow:0 0 14px rgba(var(--ar),.8)}
 @media (prefers-reduced-motion:reduce){.fx-sp,.fx-cf,.fx-ring{display:none}.card.tilt{transform:none}}
+
+/* ===== انیمیشن آیکون‌ها (تکرار هر ۳ ثانیه) و بخش پیشنهادها ===== */
+@keyframes aSwing{0%,100%{transform:rotate(0)}25%{transform:rotate(18deg)}50%{transform:rotate(-14deg)}75%{transform:rotate(7deg)}}
+@keyframes aJelly{0%,100%{transform:scale(1,1)}30%{transform:scale(1.25,.75)}50%{transform:scale(.85,1.2)}70%{transform:scale(1.08,.94)}}
+@keyframes aZoom{0%,100%{transform:scale(1)}50%{transform:scale(1.35) rotate(-8deg)}}
+@keyframes aOrbit{0%{transform:translate(0,0)}25%{transform:translate(5px,-5px)}50%{transform:translate(0,-8px)}75%{transform:translate(-5px,-4px)}100%{transform:translate(0,0)}}
+@keyframes aRoll{0%{transform:translateX(0) rotate(0)}50%{transform:translateX(-9px) rotate(-180deg)}100%{transform:translateX(0) rotate(-360deg)}}
+@keyframes aDrop{0%{transform:translateY(-14px);opacity:.2}55%{transform:translateY(3px);opacity:1}75%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes glint{0%,55%{transform:translateX(-140%) skewX(-20deg)}85%,100%{transform:translateX(240%) skewX(-20deg)}}
+@keyframes cardSweep{0%,60%{transform:translateX(130%)}100%{transform:translateX(-130%)}}
+@keyframes recIn{from{opacity:0;transform:translateX(60px) rotate(2deg) scale(.94)}to{opacity:1;transform:none}}
+@keyframes emDance{0%,60%,100%{transform:translateY(0) rotate(0) scale(1)}10%{transform:translateY(-9px) rotate(-12deg) scale(1.18)}22%{transform:translateY(0) rotate(10deg) scale(1.05)}34%{transform:translateY(-4px) rotate(-6deg)}46%{transform:none}}
+@keyframes emSpinY{0%,55%,100%{transform:rotateY(0)}75%{transform:rotateY(360deg) scale(1.15)}}
+@keyframes emBob{0%,50%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(-10px) scale(1.12)}30%{transform:translateY(0) scale(.94,1.06)}40%{transform:scale(1)}}
+@keyframes heartLoop{0%,70%,100%{transform:scale(1)}78%{transform:scale(1.35)}86%{transform:scale(1)}92%{transform:scale(1.2)}}
+@keyframes spinOnce{to{transform:rotate(360deg)}}
+@keyframes tabWave{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-4px)}90%{transform:translateY(0)}}
+.ico.i3{position:relative}
+@keyframes glint2{0%,50%{background-position:150% 0}85%,100%{background-position:-50% 0}}
+.ico.i3::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%) 150% 0/250% 100% no-repeat;animation:glint2 3s ease-in-out infinite;pointer-events:none}
+.tile:nth-child(2n) .ico.i3::after{animation-delay:.6s}.tile:nth-child(3n) .ico.i3::after{animation-delay:1.3s}
+.play[data-an=swing] svg{animation-name:aSwing}.play[data-an=jelly] svg{animation-name:aJelly}.play[data-an=zoom] svg{animation-name:aZoom}
+.play[data-an=orbit] svg{animation-name:aOrbit}.play[data-an=roll] svg{animation-name:aRoll}.play[data-an=drop] svg{animation-name:aDrop}
+.rec{overflow:hidden;animation:recIn .6s var(--spring) backwards}
+.rec:nth-child(1){animation-delay:.05s}.rec:nth-child(2){animation-delay:.15s}.rec:nth-child(3){animation-delay:.25s}.rec:nth-child(4){animation-delay:.35s}.rec:nth-child(5){animation-delay:.45s}.rec:nth-child(n+6){animation-delay:.55s}
+.rec::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);animation:cardSweep 3s ease-in-out infinite;pointer-events:none}
+.rec:nth-child(2n)::after{animation-delay:.7s}.rec:nth-child(3n)::after{animation-delay:1.4s}
+.rec .em{display:inline-block;transform-origin:50% 80%;animation:emDance 3s ease-in-out infinite}
+.rk-song .em{animation:emBob 3s ease-in-out infinite}.rk-place .em{animation:emSpinY 3s ease-in-out infinite}
+.rec:nth-child(2n) .em{animation-delay:.5s}.rec:nth-child(3n) .em{animation-delay:1s}
+.rec .heart{transition:transform .3s var(--spring),color .2s}
+.rec .heart.on{animation:heartLoop 3s ease-in-out infinite}
+.rec .heart:hover{transform:scale(1.3) rotate(-10deg)}
+.rec .heart:active{transform:scale(.7)}
+.rec b{display:inline-block;transition:transform .3s var(--spring)}.rec:hover b{transform:translateX(-4px)}
+#recTabs button{animation:tabWave 3s ease-in-out infinite}
+#recTabs button:nth-child(2){animation-delay:.2s}#recTabs button:nth-child(3){animation-delay:.4s}#recTabs button:nth-child(4){animation-delay:.6s}
+#recTabs button.on{animation:checkPop .4s var(--spring) both,none}
+#moreRec:active{animation:none}
+#recPref .card{animation:riseIn .6s var(--ease) backwards}
+#recPref .ico{flex:none;width:46px;height:46px;animation:aBeat 3s ease-in-out infinite}
+#recQuiz .card{animation:pgIn .5s var(--ease) both}
+#recQuiz .opt{animation:optIn .45s var(--spring) backwards}
+#recQuiz .opt:nth-of-type(2){animation-delay:.06s}#recQuiz .opt:nth-of-type(3){animation-delay:.12s}#recQuiz .opt:nth-of-type(4){animation-delay:.18s}#recQuiz .opt:nth-of-type(5){animation-delay:.24s}#recQuiz .opt:nth-of-type(6){animation-delay:.3s}
+@media (prefers-reduced-motion:reduce){.ico.i3::after,.rec::after,.rec .em,.rec .heart.on,#recTabs button,#recPref .ico{animation:none!important}}
 </style>
 </head>
 <body>
@@ -953,7 +998,7 @@ async function loadRecs(){
   drawPref(); drawRecs();
   if(recKind!=='fav' && !(recData[recKind]||[]).length && recData.hasTest!==false) genRecs(recKind);
 }
-function card(k,x){const f=isFav(k,x.t);return `<div class="card rec"><div class="em">${EM[k]||'✨'}</div><div class="sp"><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><button class="heart${f?' on':''}" data-k="${k}" data-t="${esc(x.t)}" data-d="${esc(x.d)}" aria-label="علاقه‌مندی">${f?'♥':'♡'}</button></div>`;}
+function card(k,x){const f=isFav(k,x.t);return `<div class="card rec rk-${k}"><div class="em">${EM[k]||'✨'}</div><div class="sp"><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><button class="heart${f?' on':''}" data-k="${k}" data-t="${esc(x.t)}" data-d="${esc(x.d)}" aria-label="علاقه‌مندی">${f?'♥':'♡'}</button></div>`;}
 function drawRecs(){
   const box=$('#recList');
   if(recKind==='fav'){
@@ -1166,7 +1211,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('#stG')) openTest('g'
    '💼':svg(L('<rect x="4" y="14" width="40" height="28" rx="7"/>','gA')+'<path d="M17 14v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3" stroke="url(#gGold)" stroke-width="4" fill="none" stroke-linecap="round"/>'+W('<rect x="21" y="25" width="6" height="6" rx="2"/>')),
    '✅':svg(L('<circle cx="24" cy="24" r="20"/>','gGreen')+'<path d="M14 25l7 7 14-15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
   };
-  const AN={'🏠':'bounce','🏛':'pop','🤖':'wig','💞':'beat','📅':'flip','🎬':'toss','👤':'pop','⚡':'flash','🧩':'spin','🎓':'toss','📩':'slide','🎯':'beat','💼':'shake','✅':'pop'};
+  const AN={'🏠':'bounce','🏛':'drop','🤖':'swing','💞':'beat','📅':'flip','🎬':'toss','👤':'jelly','⚡':'flash','🧩':'spin','🎓':'zoom','📩':'slide','🎯':'orbit','💼':'shake','✅':'roll'};
   const key=t=>String(t||'').replace(/[️\s]/g,'');
   function up(root){
     (root||document).querySelectorAll('.ico:not(.i3),nav button>span:not(.i3n)').forEach(el=>{
@@ -1211,6 +1256,19 @@ function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='�
   },{passive:true});
   document.addEventListener('pointerleave',()=>{if(tl){tl.classList.remove('tilt');tl=null;}},true);
   const ft=window.finishTest; if(typeof ft==='function'){ window.finishTest=async function(){ const r=await ft.apply(this,arguments); setTimeout(confetti,350); return r; }; }
+})();
+
+
+/* ====== تکرار انیمیشن آیکون‌ها هر ۳ ثانیه ====== */
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&e.offsetParent!==null;};
+  function round(){
+    const list=[...document.querySelectorAll('.ico.i3,nav .i3n')].filter(vis);
+    list.forEach((e,i)=>setTimeout(()=>{e.classList.remove('play');void e.offsetWidth;e.classList.add('play');setTimeout(()=>e.classList.remove('play'),900);},i*170+Math.random()*120));
+  }
+  setInterval(()=>{ if(!document.hidden) round(); },3000);
+  setTimeout(round,1200);
 })();
 
 /* ====== ریپل لمسی ====== */
