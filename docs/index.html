@@ -6,13 +6,14 @@
 <title>آرتمیس — مینی‌اپ شخصیت‌شناسی</title>
 <style>
 :root{
-  --bg:#0b0d1a;--bg2:#12152a;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);
+  --bg:#090a1c;--bg2:#12132b;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);
   --line:rgba(255,255,255,.1);--text:#f2f3fb;--mut:#9aa0c3;
-  --a:#7c5cff;--b:#22d3ee;--c:#ff6bb5;--ok:#34d399;--warn:#fbbf24;--ar:124,92,255;--br:34,211,238;
-  --g:linear-gradient(135deg,#7c5cff,#22d3ee);--g2:linear-gradient(135deg,#ff6bb5,#7c5cff);
+  --a:#8b7cff;--b:#5ee6d0;--c:#ff7ac6;--ok:#34d399;--warn:#fbbf24;--ar:139,124,255;--br:94,230,208;
+  --g:linear-gradient(135deg,#7a6cf0,#4fd8c4);--g2:linear-gradient(135deg,#ff7ac6,#8b7cff);
   --r:20px;--tab:68px;
   font-family:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif;
 }
+:root[data-t=neon]{--a:#8b7cff;--b:#5ee6d0;--c:#ff7ac6;--bg:#090a1c;--bg2:#12132b;--ar:139,124,255;--br:94,230,208;--g:linear-gradient(135deg,#7a6cf0,#4fd8c4);--g2:linear-gradient(135deg,#ff7ac6,#8b7cff)}
 :root[data-t=violet]{--a:#7c5cff;--b:#22d3ee;--c:#ff6bb5;--bg:#0b0d1a;--bg2:#12152a;--ar:124,92,255;--br:34,211,238;--g:linear-gradient(135deg,#7c5cff,#22d3ee);--g2:linear-gradient(135deg,#ff6bb5,#7c5cff)}
 :root[data-t=blue]{--a:#3b82f6;--b:#38bdf8;--c:#6366f1;--bg:#06101f;--bg2:#0c1b33;--ar:59,130,246;--br:56,189,248;--g:linear-gradient(135deg,#2563eb,#38bdf8);--g2:linear-gradient(135deg,#6366f1,#3b82f6)}
 :root[data-t=red]{--a:#ef4444;--b:#fb923c;--c:#f43f5e;--bg:#160709;--bg2:#230d10;--ar:239,68,68;--br:251,146,60;--g:linear-gradient(135deg,#dc2626,#fb923c);--g2:linear-gradient(135deg,#f43f5e,#ef4444)}
@@ -32,9 +33,10 @@ details.acc .accb{padding:0 14px 14px}
 .themes button.on{border-color:var(--text);box-shadow:0 0 0 3px var(--card2)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden}
-body::before,body::after{content:"";position:fixed;width:340px;height:340px;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none}
+body::before,body::after{content:"";position:fixed;width:380px;height:380px;border-radius:50%;filter:blur(110px);opacity:.28;z-index:0;pointer-events:none}
 body::before{background:var(--a);top:-120px;right:-100px}
-body::after{background:var(--c);bottom:60px;left:-140px;opacity:.22}
+body::after{background:var(--c);bottom:60px;left:-140px;opacity:.16}
+#app::before{content:"";position:fixed;width:340px;height:340px;border-radius:50%;filter:blur(120px);background:var(--b);opacity:.13;top:42%;left:30%;z-index:-1;pointer-events:none}
 #app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
 main{flex:1;overflow-y:auto;padding:18px 16px calc(var(--tab) + 28px);scroll-behavior:smooth}
 .page{display:none;animation:in .35s ease}
@@ -188,8 +190,8 @@ nav button{min-height:48px}
       <div class="card tile" data-go="compat"><div class="ico">💞</div><b>سازگاری</b><p>دوستانه و عاشقانه</p></div>
       <div class="card tile" data-go="recs"><div class="ico">🎬</div><b>پیشنهادها</b><p>فیلم، آهنگ، مکان</p></div>
           </div>
-    <h2>آخرین نتیجه‌ی تو</h2>
-    <div id="lastRes"><div class="skel"></div></div>
+    <h2 id="lastH" style="display:none">آخرین نتیجه‌ی تو</h2>
+    <div id="lastRes" style="display:none"></div>
   <div class="card" style="margin-top:18px"><b>🎨 رنگ برنامه</b><p>رنگ دلخواهت را انتخاب کن</p><div class="themes" id="themes"></div></div>
 <p id="stat" style="text-align:center;font-size:11px;opacity:.45;margin:18px 0 90px"></p>
 </section>
@@ -203,8 +205,8 @@ nav button{min-height:48px}
       <div class="card"><div class="row"><div class="ico" style="background:var(--g2)">🧩</div><div><b>تست MBTI</b><p>تایپ شخصیتی ۱۶‌گانه با درصد هر بُعد (۳۲ سؤال)</p></div></div>
         <div class="row" style="margin-top:12px"><span class="chip">حدود ۱۰ دقیقه</span><div class="sp"></div><button class="btn pink" id="stM">شروع</button></div></div>
           </div>
-    <h2>نتیجه‌ی گرافیکی</h2>
-    <div class="card" id="resCard"><div class="skel"></div></div>
+    <h2 id="resH" style="display:none">نتیجه‌ی گرافیکی</h2>
+    <div class="card" id="resCard" style="display:none"></div>
   </section>
 
   <!-- AI -->
@@ -251,8 +253,8 @@ const CFG = {
   API: "https://mn678.app.n8n.cloud/webhook/artemis-app",                       // آدرس وب‌هوک n8n، مثلاً https://mn678.app.n8n.cloud/webhook/miniapp
   BOT: "Artmistip7777gbkbot"
 };
-const THEMES={"violet": ["بنفش", "#7c5cff", "#22d3ee", "#0b0d1a"], "blue": ["آبی", "#3b82f6", "#38bdf8", "#06101f"], "red": ["قرمز", "#ef4444", "#fb923c", "#160709"], "green": ["سبز", "#22c55e", "#a3e635", "#07140b"], "mint": ["نعنایی", "#14b8a6", "#6ee7b7", "#07140f"], "orange": ["نارنجی", "#f97316", "#fbbf24", "#160d05"], "pink": ["صورتی", "#ec4899", "#c084fc", "#16060f"]};
-let curT="violet"; try{ const x=localStorage.getItem("artemis_theme"); if(x&&THEMES[x]) curT=x; }catch(_){}
+const THEMES={"neon": ["نئون ملایم", "#8b7cff", "#5ee6d0", "#090a1c"], "violet": ["بنفش", "#7c5cff", "#22d3ee", "#0b0d1a"], "blue": ["آبی", "#3b82f6", "#38bdf8", "#06101f"], "red": ["قرمز", "#ef4444", "#fb923c", "#160709"], "green": ["سبز", "#22c55e", "#a3e635", "#07140b"], "mint": ["نعنایی", "#14b8a6", "#6ee7b7", "#07140f"], "orange": ["نارنجی", "#f97316", "#fbbf24", "#160d05"], "pink": ["صورتی", "#ec4899", "#c084fc", "#16060f"]};
+let curT="neon"; try{ const x=localStorage.getItem("artemis_theme2"); if(x&&THEMES[x]) curT=x; }catch(_){}
 document.documentElement.dataset.t=curT;
 let tg = null; // v2
 window.addEventListener('error', e => { try{ const t=document.getElementById('toast'); t.textContent='خطا: '+(e.message||'ناشناخته'); t.classList.add('on'); }catch(_){} });
@@ -382,6 +384,7 @@ async function loadResult(){
   const L=(r&&r.list&&r.list.length)?r.list:(r&&r.type?[r]:[]);
   $('#resCard').innerHTML=L.length?L.map((x,i)=>(L.length>1?`<h2 style="margin:${i?'26px':'0'} 0 8px;text-align:center">${x.kind==='mbti'?'🧩 آزمون MBTI':'🏛️ کهن‌الگوهای یونانی'}</h2>`:'')+renderResult(x)).join('<hr style="border:0;border-top:1px solid var(--line);margin:22px 0 0">'):renderResult(null);
   $('#lastRes').innerHTML=L.length?L.map(x=>`<div class="card row" data-go="exams" style="margin-bottom:8px"><div class="ico" style="background:var(--g)">${x.kind==='mbti'?'🧩':'🏛️'}</div><div><b>${esc(x.type)}</b><p>${esc(x.title||'')}</p></div><div class="sp"></div><span class="chip ok">مشاهده</span></div>`).join(''):`<div class="card"><p>هنوز نتیجه‌ای نداری.</p></div>`;
+  const has=L.length>0; ['#lastH','#lastRes','#resH','#resCard'].forEach(q=>{const e=$(q); if(e) e.style.display=has?'':'none';});
   setTimeout(()=>$$('.bar>i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),80);
 }
 
@@ -402,7 +405,7 @@ $('#csend').onclick=send; $('#cin').addEventListener('keydown',e=>{if(e.key==='E
 function drawThemes(){
   $('#themes').innerHTML=Object.keys(THEMES).map(k=>`<button data-t="${k}" title="${THEMES[k][0]}" aria-label="${THEMES[k][0]}" class="${k===curT?'on':''}" style="background:linear-gradient(135deg,${THEMES[k][1]},${THEMES[k][2]})"></button>`).join('');
 }
-$('#themes').onclick=e=>{const b=e.target.closest('button[data-t]'); if(!b) return; curT=b.dataset.t; document.documentElement.dataset.t=curT; try{localStorage.setItem('artemis_theme',curT);}catch(_){} try{ tg&&tg.setHeaderColor(THEMES[curT][3]); tg&&tg.setBackgroundColor(THEMES[curT][3]); }catch(_){} drawThemes(); hap(); toast('تم «'+THEMES[curT][0]+'» اعمال شد');};
+$('#themes').onclick=e=>{const b=e.target.closest('button[data-t]'); if(!b) return; curT=b.dataset.t; document.documentElement.dataset.t=curT; try{localStorage.setItem('artemis_theme2',curT);}catch(_){} try{ tg&&tg.setHeaderColor(THEMES[curT][3]); tg&&tg.setBackgroundColor(THEMES[curT][3]); }catch(_){} drawThemes(); hap(); toast('تم «'+THEMES[curT][0]+'» اعمال شد');};
 drawThemes();
 
 
