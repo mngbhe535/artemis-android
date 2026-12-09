@@ -393,27 +393,18 @@ nav button.on span{animation:navBounce .6s var(--spring) both}
   body.lp .ico.i3,body.lp .tile .ico.i3,body.lp .ico.i3::after,body.lp .rec::after,body.lp .rec .em,body.lp .rec .heart.on,body.lp #recTabs button,body.lp #recPref .ico{animation-play-state:running!important}
 }
 
-/* نسخه‌ی سبک (اندروید / گوشی‌های ضعیف) */
-.lite body::before,.lite body::after{animation:none!important;filter:blur(60px);width:260px;height:260px}
-.lite .card,.lite nav,.lite .toast,.lite .compose{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.lite .card{background:var(--bg2)}
-.lite .card::before,.lite .rec::after,.lite .ico.i3::after,.lite .btn::after{display:none!important}
-.lite .hero,.lite .big,.lite .btn:not(.ghost),.lite .sec,.lite .card h2,.lite .card h3,.lite .rec .em,.lite .rec .heart.on,.lite #recTabs button,.lite #recPref .ico,.lite .ico.i3,.lite .tile .ico.i3,.lite .bar>i::after,.lite .skel,.lite nav button.on span{animation:none!important}
-.lite .sec,.lite .card h2,.lite .card h3{background:none;-webkit-text-fill-color:currentColor}
-.lite .page.on{animation:riseIn .3s ease both!important}
-.lite .page.on>*,.lite .list>*,.lite .rec,.lite .qa,.lite .opt{animation:none!important}
-.lite .ico.i3 svg,.lite nav button span.i3n svg{filter:none!important}
-.lite .hero{background-size:100% 100%!important}
-.lite .big{text-shadow:none}
-.lite .thead .bar>i{box-shadow:none}
-
-/* لایت سخت: حذف کامل انیمیشن و جلوه‌های سنگین */
-.lite *,.lite *::before,.lite *::after{animation:none!important;transition-duration:.12s!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;will-change:auto!important}
+/* نسخه‌ی سبک اندروید: خیلی کم‌انیمیشن، حرکت آیکون‌ها فقط هر ۴۰ ثانیه */
+.lite *,.lite *::before,.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;will-change:auto!important}
 .lite body::before,.lite body::after{display:none!important}
-.lite svg,.lite .ico,.lite .btn,.lite .card,.lite .hero,.lite nav,.lite .tile{filter:none!important}
 .lite .card,.lite .btn,.lite nav,.lite .hero,.lite .opt,.lite .ico.i3{box-shadow:none!important}
+.lite svg,.lite .ico,.lite .card,.lite .hero,.lite nav,.lite .tile{filter:none!important}
+.lite .hero,.lite .big,.lite .btn,.lite .btn::after,.lite .sec,.lite .card h2,.lite .card h3,.lite .card::before,.lite .rec,.lite .bar>i,.lite .bar>i::after,.lite .skel,.lite .opt,.lite .opt.sel,.lite .opt.sel .let,.lite .qa,.lite .qa .ab,.lite .page.on>*,.lite .list>*,.lite nav button.on span,.lite #recQuiz .opt,.lite #recQuiz .card,.lite #recPref .card,.lite .chips button.on,.lite .tabs button.on,.lite .task.ok,.lite .jt.ok,.lite .task.done{animation:none!important}
 .lite .sec,.lite .card h2,.lite .card h3{background:none!important;-webkit-text-fill-color:currentColor!important}
-.lite .skel{background:rgba(255,255,255,.08)}
+@keyframes pgFade{from{opacity:0}to{opacity:1}}
+.lite .page.on{animation:pgFade .25s ease both!important}
+.lite .ico.i3::after,.lite .rec::after{display:none!important}
+.lite .ico.i3,.lite .tile .ico.i3,.lite .rec .em,.lite .rec .heart.on,.lite #recTabs button,.lite #recPref .ico{animation-play-state:paused!important}
+.lite body.lp .ico.i3,.lite body.lp .tile .ico.i3,.lite body.lp .rec .em,.lite body.lp .rec .heart.on,.lite body.lp #recTabs button,.lite body.lp #recPref .ico{animation-play-state:running!important}
 </style>
 </head>
 <body>
@@ -1281,13 +1272,13 @@ function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='�
 
 /* ====== تکرار انیمیشن آیکون‌ها هر ۱۰ ثانیه ====== */
 (function(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('lite')) return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&e.offsetParent!==null;};
   function round(){
     const list=[...document.querySelectorAll('.ico.i3,nav .i3n')].filter(vis);
     list.forEach((e,i)=>setTimeout(()=>{e.classList.remove('play');void e.offsetWidth;e.classList.add('play');setTimeout(()=>e.classList.remove('play'),900);},i*170+Math.random()*120));
   }
-  const mob=()=>matchMedia('(pointer:coarse),(max-width:700px)').matches; let tick=0;
+  const mob=()=>document.documentElement.classList.contains('lite')||matchMedia('(pointer:coarse),(max-width:700px)').matches; let tick=0;
   setInterval(()=>{ tick++; if(document.hidden) return; if(mob()){ if(tick%4) return; document.body.classList.add('lp'); setTimeout(()=>document.body.classList.remove('lp'),10000); } round(); },10000);
   setTimeout(round,1200);
 })();
