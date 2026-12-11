@@ -170,7 +170,7 @@ body.testing nav{display:none}
 body.testing main{padding-bottom:30px}
 .thead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .xbtn{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);color:var(--text);font-size:18px}
-.opt{display:flex;gap:12px;align-items:flex-start;text-align:right;width:100%;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:14px;font:inherit;font-size:14px;line-height:1.8;cursor:pointer;transition:all .15s}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:14px;font:inherit;font-size:14px;line-height:1.8;cursor:pointer;transition:all .15s}
 .opt:active{transform:scale(.98)}
 .opt.sel{border-color:var(--a);background:linear-gradient(135deg,rgba(var(--ar),.28),rgba(var(--br),.18))}
 .opt .let{flex:0 0 28px;height:28px;border-radius:9px;background:var(--card2);display:grid;place-items:center;font-size:12px;font-weight:700}
@@ -208,7 +208,7 @@ nav button{min-height:48px}
   :root{--side:230px}
   body::before{width:520px;height:520px}
   nav{top:0;bottom:0;right:0;left:auto;width:var(--side);height:auto;flex-direction:column;justify-content:flex-start;gap:6px;padding:28px 14px;border-top:0;border-left:1px solid var(--line);padding-bottom:28px}
-  nav::before{content:"🏛 آرتمیس";font-weight:800;font-size:20px;padding:0 10px 18px;display:block}
+  nav::before{content:var(--brand,"🏛 آرتمیس");font-weight:800;font-size:20px;padding:0 10px 18px;display:block}
   nav button{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:12px;font-size:14px;padding:12px 14px;border-radius:14px;min-height:50px}
   nav button span{font-size:20px}
   nav button.on{background:var(--card2)}
@@ -405,6 +405,21 @@ nav button.on span{animation:navBounce .6s var(--spring) both}
 .lite .ico.i3::after,.lite .rec::after{display:none!important}
 .lite .ico.i3,.lite .tile .ico.i3,.lite .rec .em,.lite .rec .heart.on,.lite #recTabs button,.lite #recPref .ico{animation-play-state:paused!important}
 .lite body.lp .ico.i3,.lite body.lp .tile .ico.i3,.lite body.lp .rec .em,.lite body.lp .rec .heart.on,.lite body.lp #recTabs button,.lite body.lp #recPref .ico{animation-play-state:running!important}
+
+/* ===== چندزبانه ===== */
+#langMenu{position:fixed;z-index:9000;top:calc(60px + env(safe-area-inset-top));inset-inline-end:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:6px;display:none;min-width:160px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#langMenu.on{display:block}
+#langMenu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;color:var(--text);font:inherit;padding:11px 12px;border-radius:11px;cursor:pointer}
+#langMenu button.on,#langMenu button:hover{background:var(--card2)}
+html[dir=ltr] body{text-align:left}
+html[dir=ltr] .compose,html[dir=ltr] .toast{direction:ltr}
+html[dir=ltr] details.acc>summary::after{margin-right:0;margin-left:auto}
+@media (min-width:1000px){
+  html[dir=ltr] nav{right:auto;left:0;border-left:0;border-right:1px solid var(--line)}
+  html[dir=ltr] nav button.on::after{right:auto;left:0}
+  html[dir=ltr] main{margin-right:0;margin-left:var(--side)}
+  html[dir=ltr] .compose{right:0;left:var(--side)}
+}
 </style>
 </head>
 <body>
@@ -414,7 +429,7 @@ nav button.on span{animation:navBounce .6s var(--spring) both}
   <section class="page on" id="p-home">
     <div class="row" style="margin-bottom:14px">
       <div><h1 id="hi">سلام 👋</h1><p>به دنیای کهن‌الگوها و شخصیت خوش آمدی</p></div>
-      <div class="sp"></div><button class="btn ghost" id="profBtn" data-go="profile" style="padding:10px 12px;margin-left:6px" aria-label="پروفایل"><span class="ico" style="width:26px;height:26px;background:none;font-size:18px">👤</span></button><button class="btn ghost" id="themeBtn" style="padding:10px 12px">🌓</button>
+      <div class="sp"></div><button class="btn ghost" id="profBtn" data-go="profile" style="padding:10px 12px;margin-left:6px" aria-label="پروفایل"><span class="ico" style="width:26px;height:26px;background:none;font-size:18px">👤</span></button><button class="btn ghost" id="langBtn" data-notr style="padding:10px 12px;margin-inline-start:6px" aria-label="Language">🌐</button><button class="btn ghost" id="themeBtn" style="padding:10px 12px">🌓</button>
     </div>
     <div class="card hero"><div class="hico ico" aria-hidden="true">🏛</div>
       <h1 style="color:#fff">خودت را بهتر بشناس</h1>
@@ -586,7 +601,7 @@ async function api(action, data={}) {
   if (demo) return demoApi(action,data);
   try{
     const ac=new AbortController(); const to=setTimeout(()=>ac.abort(),action==='recs_gen'||action==='save_test'||action==='chat'||action==='room_gen'||action==='voice'?60000:15000);
-    const r = await fetch(CFG.API,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,body:JSON.stringify({action,initData:tg?tg.initData:'',...data})}); clearTimeout(to);
+    const r = await fetch(CFG.API,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,body:JSON.stringify({action,initData:tg?tg.initData:'',lang:(window.getLang?getLang():'fa'),...data})}); clearTimeout(to);
     if(!r.ok) throw new Error(r.status);
     return await r.json();
   }catch(e){ toast('اتصال به سرور برقرار نشد؛ نتیجه‌ی نمایشی است'); return demoApi(action,data); }
@@ -661,7 +676,7 @@ async function loadResult(){
 /* ====== چت ====== */
 const chat=$('#chat'); let busy=false;
 function addMsg(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d;}
-addMsg('سلام! من همراه تو هستم 🌟 هر چه دربارهٔ شخصیت، شغل و روابطت می‌خواهی بپرس.','a');
+addMsg('سلام! من همراه تو هستم 🌟 هر چه دربارهٔ شخصیت، شغل و روابطت می‌خواهی بپرس.','a'); try{ const c=document.querySelectorAll('.msg'); c[c.length-1].setAttribute('data-ui','1'); }catch(_){}
 async function send(){
   const i=$('#cin'),t=i.value.trim(); if(!t||busy) return; i.value=''; busy=true; hap();
   addMsg(t,'u'); const w=addMsg('','a'); w.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
@@ -761,6 +776,7 @@ const WD=['شنبه','یک‌شنبه','دوشنبه','سه‌شنبه','چها�
 const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const todayStr=()=>isoD(new Date());
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
+const sdn=w=>{ if(window.curLang&&curLang()!=='fa'){ const t=trI18n(w); return t.length>3?t.slice(0,3):t; } return w.slice(0,3)==='یک‌'?'۱ش':w.slice(0,2); };
 const tmin=t=>t?(+t.slice(0,2))*60+(+t.slice(3,5)):9999;
 const pdate=s=>new Date(s+'T12:00:00');
 const uid8=()=>Math.random().toString(36).slice(2,9);
@@ -797,11 +813,11 @@ function drawDaily(){
   const doneN=items.filter(x=>x.s.st==='ok').length;
   const nowM=nowMin(); const nextId=dDay===td?(items.find(x=>x.s.st==='wait'&&x.i.time&&tmin(x.i.time)>nowM)||{i:{}}).i.id:null;
   box.innerHTML=`<div class="chips">${DL.map(l=>`<button data-dl="${l.id}" class="${l.id===L.id?'on':''}">${esc(l.name)}</button>`).join('')}<button data-dnew="1">＋ لیست جدید</button></div>
-   <div class="wk">${wk.map((d,i)=>`<button data-dday="${d}" class="${d===dDay?'on':''}${d===td?' td':''}"><span>${WD[i].slice(0,3)==='یک‌'?'۱ش':WD[i].slice(0,2)}</span><b>${fday(d)}</b></button>`).join('')}</div>
+   <div class="wk">${wk.map((d,i)=>`<button data-dday="${d}" class="${d===dDay?'on':''}${d===td?' td':''}"><span>${sdn(WD[i])}</span><b>${fday(d)}</b></button>`).join('')}</div>
    <div class="card"><div class="row"><b style="font-size:15px">${esc(L.name)} · ${WD[(pdate(dDay).getDay()+1)%7]}</b><div class="sp"></div><button class="btn ghost" data-dren="1" style="padding:6px 12px">✏️</button><button class="btn ghost" data-ddel="1" style="padding:6px 12px">🗑</button></div>
    <div class="row small" style="margin-top:10px"><span>${fa(doneN)} از ${fa(items.length)} انجام شد</span></div><div class="bar" style="margin-top:6px"><i style="width:${items.length?doneN/items.length*100:0}%"></i></div></div>
    <div class="card" style="margin-top:12px"><div class="dform"><input id="dT" placeholder="کار جدید…" maxlength="120" style="flex:1 1 160px" value="${esc(keepT)}"><input id="dH" type="time" style="flex:0 0 120px"></div>
-    <div class="dayp">${WD.map((w,i)=>`<button data-dpick="${i}" class="${dNew.indexOf(i)>=0?'on':''}">${w.slice(0,2)==='یک'?'۱ش':w.slice(0,2)}</button>`).join('')}</div>
+    <div class="dayp">${WD.map((w,i)=>`<button data-dpick="${i}" class="${dNew.indexOf(i)>=0?'on':''}">${sdn(w)}</button>`).join('')}</div>
     <div class="row" style="margin-top:10px"><span class="small">${dNew.length?'روزهای انتخاب‌شده':'هر روز هفته'}</span><div class="sp"></div><button class="btn" id="dAdd">افزودن</button></div></div>
    <div style="margin-top:12px">${items.length?items.map(({i,s})=>{const lk=s.lock; return `<div class="task ${s.st}${lk?' lock':''}${i.id===nextId?' next':''}" data-id="${i.id}"><button class="ck ${s.st}" data-dck="${i.id}" aria-label="وضعیت">${s.st==='ok'?'✓':s.st==='bad'?'✕':''}</button><div class="tt">${esc(i.t)}<div class="small" style="opacity:.7">${i.days&&i.days.length?i.days.map(x=>WD[x]).join('، '):'هر روز'}</div></div>${i.time?`<span class="tm">${i.time}${i.id===nextId?' ⏰':''}</span>`:''}<button class="rm" data-drm="${i.id}" aria-label="حذف">🗑</button></div>`;}).join(''):'<div class="card"><p>برای این روز کاری نیست.</p></div>'}</div>`;
 }
@@ -1286,6 +1302,95 @@ function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='�
 /* ====== ریپل لمسی ====== */
 
 
+
+/* ====== چندزبانه (فارسی، انگلیسی، عربی، روسی) ====== */
+(function(){
+  const LANGS={fa:{n:'فارسی',dir:'rtl'},en:{n:'English',dir:'ltr'},ar:{n:'العربية',dir:'rtl'},ru:{n:'Русский',dir:'ltr'}};
+  const PER=/[\u0600-\u06FF]/, FADIG='۰۱۲۳۴۵۶۷۸۹';
+  let LANG='fa', RX=null, MAP=null;
+  const ORIG=new WeakMap(), AORIG=new WeakMap();
+  const ATTR=['placeholder','title','aria-label','alt'];
+  function tgLang(){
+    try{ const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user; if(u&&u.language_code) return String(u.language_code).slice(0,2).toLowerCase(); }catch(_){}
+    try{ const m=String((tg&&tg.initData)||'').match(/(?:^|&)user=([^&]*)/); if(m){ const u=JSON.parse(decodeURIComponent(m[1])); if(u.language_code) return String(u.language_code).slice(0,2).toLowerCase(); } }catch(_){}
+    try{ return String(navigator.language||'fa').slice(0,2).toLowerCase(); }catch(_){}
+    return 'fa';
+  }
+  function pick(){
+    try{ const s=localStorage.getItem('artemis_lang'); if(s&&LANGS[s]) return s; }catch(_){}
+    const c=tgLang(); if(LANGS[c]) return c; return c?'en':'fa';
+  }
+  const esc=k=>k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&').replace(/ +/g,'\\s+');
+  function build(map){
+    MAP={}; const keys=Object.keys(map).sort((a,b)=>b.length-a.length);
+    keys.forEach(k=>{ MAP[k.replace(/\s+/g,' ')]=map[k]; });
+    RX=new RegExp('(?<![\\u0600-\\u06FF\\u200c])(?:'+keys.map(esc).join('|')+')(?![\\u0600-\\u06FF\\u200c])','g');
+  }
+  function tr(s){
+    if(LANG==='fa'||!RX) return s;
+    let r=s.replace(RX,m=>{const v=MAP[m.replace(/\s+/g,' ')]; return v===undefined?m:v;});
+    r=r.replace(/[۰-۹]/g,d=>FADIG.indexOf(d)).replace(/٪/g,'%'); if(LANG==='en'||LANG==='ru') r=r.replace(/،/g,',').replace(/؟/g,'?').replace(/؛/g,';'); return r;
+  }
+  window.trI18n=tr; window.curLang=()=>LANG;
+  const skip=n=>{ const p=n.parentNode; return !p||p.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.tagName)||(p.closest&&p.closest('[data-notr],.msg:not([data-ui]),.pre')); };
+  function text(n){
+    if(skip(n)) return; const v=n.nodeValue, st=ORIG.get(n);
+    let o=v; if(st&&v===st.t) o=st.o; else if(!PER.test(v)&&!st) return;
+    const t=LANG==='fa'?o:tr(o); if(t!==v) n.nodeValue=t; ORIG.set(n,{o,t});
+  }
+  function attrs(el){
+    if(!el.getAttribute||el.closest&&el.closest('[data-notr]')) return;
+    ATTR.forEach(a=>{ const v=el.getAttribute(a); if(v==null) return;
+      let m=AORIG.get(el); if(!m){m={};AORIG.set(el,m);} const st=m[a]; let o=v; if(st&&v===st.t) o=st.o; else if(!PER.test(v)&&!st) return;
+      const t=LANG==='fa'?o:tr(o); if(t!==v) el.setAttribute(a,t); m[a]={o,t}; });
+  }
+  function walk(root){
+    if(root.nodeType===3){ text(root); return; } if(root.nodeType!==1) return;
+    attrs(root);
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,null);
+    let n; while((n=w.nextNode())){ if(n.nodeType===3) text(n); else attrs(n); }
+  }
+  let busy=false;
+  const mo=new MutationObserver(ms=>{
+    if(busy) return; busy=true;
+    try{ ms.forEach(m=>{ if(m.type==='childList') m.addedNodes.forEach(walk); else if(m.type==='characterData') text(m.target); else if(m.type==='attributes') attrs(m.target); }); }catch(e){}
+    busy=false; mo.takeRecords();
+  });
+  function brand(){ try{ document.documentElement.style.setProperty('--brand','"🏛 '+(LANG==='fa'?'آرتمیس':tr('آرتمیس'))+'"'); }catch(_){} }
+  function apply(){
+    const L=LANGS[LANG]; const h=document.documentElement; h.lang=LANG; h.dir=L.dir; busy=true; walk(document.body); busy=false; mo.takeRecords(); brand();
+    try{ document.title=LANG==='fa'?'آرتمیس':tr('آرتمیس'); }catch(_){}
+    document.querySelectorAll('#langMenu button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+    const lb=document.getElementById('langBtn'); if(lb) lb.textContent='🌐';
+  }
+  function load(l,cb){
+    if(l==='fa'){ cb(); return; }
+    const key='__I18N_'+l; if(window[key]){ build(window[key]); cb(); return; }
+    const sc=document.createElement('script'); sc.src='i18n-'+l+'.js?v=1'; sc.onload=()=>{ build(window[key]||{}); cb(); }; sc.onerror=()=>cb(); document.head.appendChild(sc);
+  }
+  window.setLang=function(l){
+    if(!LANGS[l]) l='fa'; LANG=l; try{ localStorage.setItem('artemis_lang',l); }catch(_){}
+    load(l,()=>{ apply(); try{ window.dispatchEvent(new Event('langchange')); }catch(_){} });
+  };
+  window.getLang=()=>LANG;
+  // native dialogs
+  ['alert','confirm','prompt'].forEach(f=>{ const o=window[f]; window[f]=function(m,d){ return o.call(window,tr(String(m==null?'':m)),d==null?d:tr(String(d))); }; });
+  // menu
+  const menu=document.createElement('div'); menu.id='langMenu'; menu.setAttribute('data-notr','');
+  menu.innerHTML=Object.keys(LANGS).map(k=>'<button data-l="'+k+'"><span>'+LANGS[k].n+'</span><span>'+(k==='fa'?'FA':k.toUpperCase())+'</span></button>').join('');
+  document.body.appendChild(menu);
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('#langBtn'); if(b){ menu.classList.toggle('on'); return; }
+    const o=e.target.closest('#langMenu button'); if(o){ menu.classList.remove('on'); setLang(o.dataset.l); return; }
+    menu.classList.remove('on');
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});
+  LANG=pick(); if(LANG!=='fa') load(LANG,apply); else apply();
+  // زبان تلگرام ممکن است کمی دیرتر آماده شود
+  [400,1200,3000].forEach(ms=>setTimeout(()=>{ let saved=null; try{saved=localStorage.getItem('artemis_lang');}catch(_){} if(saved) return; const l=pick(); if(l!==LANG){ LANG=l; load(l,()=>{apply();}); } },ms));
+})();
+
+window.addEventListener('langchange',()=>{ try{ const p=document.getElementById('p-daily'); if(p&&p.classList.contains('on')&&typeof drawDaily==='function') drawDaily(); }catch(_){} });
 /* ====== شروع ====== */
 (async()=>{
   await tgReady;
