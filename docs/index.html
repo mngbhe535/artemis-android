@@ -1132,7 +1132,7 @@ async function openTest(kind){
   hap();
   if(kind==='g'){
     pageTest(true);
-    tbox().dataset.dir=t._dir||'next'; tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><div><h1>کهن‌الگوهای یونان</h1><p>برای انتخاب بانک سؤال، جنسیت را مشخص کن</p></div></div>
+    tbox().dataset.dir='next'; tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><div><h1>کهن‌الگوهای یونان</h1><p>برای انتخاب بانک سؤال، جنسیت را مشخص کن</p></div></div>
     <div class="list"><button class="opt" data-gd="M"><span class="let">👨</span><span>مرد — «خدایان درون مرد»</span></button><button class="opt" data-gd="F"><span class="let">👩</span><span>زن — «الهه‌های درون زن»</span></button></div>`;
     $('#tx').onclick=exitTest;
     $$('[data-gd]',tbox()).forEach(b=>b.onclick=()=>beginTest('g',b.dataset.gd));
