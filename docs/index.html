@@ -420,6 +420,50 @@ html[dir=ltr] details.acc>summary::after{margin-right:0;margin-left:auto}
   html[dir=ltr] main{margin-right:0;margin-left:var(--side)}
   html[dir=ltr] .compose{right:0;left:var(--side)}
 }
+
+/* ===== انواع تایپ‌ها ===== */
+.thero{position:relative;padding:4px 0 10px}
+.thero h1{background:var(--g);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tsp{position:absolute;color:var(--c);opacity:.7;font-size:16px;animation:tsp 3.2s ease-in-out infinite}
+.tsp1{top:0;inset-inline-end:8%}.tsp2{top:34px;inset-inline-end:22%;animation-delay:.9s;font-size:12px}.tsp3{top:10px;inset-inline-end:34%;animation-delay:1.7s;font-size:10px}
+@keyframes tsp{0%,100%{transform:scale(.7) rotate(0);opacity:.25}50%{transform:scale(1.25) rotate(25deg);opacity:.95}}
+details.tg{margin-top:16px;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);animation:tin .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--gi,0)*.1s)}
+details.tg>summary{list-style:none;cursor:pointer;position:relative;padding:20px 18px;color:#fff;background:linear-gradient(120deg,var(--c1),var(--c2),var(--c1));background-size:220% 100%;animation:tshim 7s linear infinite;display:flex;align-items:center;gap:12px;overflow:hidden}
+details.tg>summary::-webkit-details-marker{display:none}
+details.tg>summary::before{content:"";position:absolute;inset:-40% auto auto -10%;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.14);filter:blur(2px);animation:tblob 9s ease-in-out infinite}
+details.tg>summary::after{content:"⌄";font-size:24px;margin-inline-start:auto;transition:transform .35s;position:relative}
+details.tg[open]>summary::after{transform:rotate(180deg)}
+.tgt{position:relative;z-index:1}.tgt b{font-size:22px;display:block;text-shadow:0 2px 10px rgba(0,0,0,.25)}.tgt span{font-size:12px;opacity:.9}
+.tgm{display:flex;position:relative;z-index:1;margin-inline-start:auto}.tgm i{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.88);margin-inline-start:-10px;overflow:hidden;display:block;border:2px solid rgba(255,255,255,.9)}
+.tgm svg{width:100%;height:100%;display:block;transform:translateY(5px) scale(1.5)}
+@keyframes tshim{to{background-position:220% 0}}@keyframes tblob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,30px) scale(1.25)}}
+@keyframes tin{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.tlist{padding:12px;display:grid;gap:12px}
+.tc{border-radius:20px;border:1px solid var(--line);background:var(--bg2);overflow:hidden;animation:tin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.06s);transition:box-shadow .3s,border-color .3s,transform .3s}
+.tc.open{border-color:var(--c1);box-shadow:0 10px 30px -12px var(--c1)}
+.tch{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;cursor:pointer}
+.tfig{flex:0 0 92px;height:104px;border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 22%,transparent),color-mix(in srgb,var(--c2) 30%,transparent));display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative}
+.tfig svg{width:88px;height:100px;animation:tfl 4.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.4s)}
+@keyframes tfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.tcm{flex:1;min-width:0}.tcm h3{margin:0;font-size:18px;color:var(--c1)}.tcode{display:inline-block;font-size:13px;letter-spacing:1px;margin:2px 0 4px;color:var(--text)}.tcm p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.7}
+.tchev{font-size:20px;transition:transform .35s;color:var(--mut)}.tc.open .tchev{transform:rotate(180deg)}
+.tdet{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}.tc.open .tdet{grid-template-rows:1fr}
+.tdet>div{overflow:hidden}.tdi{padding:2px 16px 16px}
+.tdi p.tdd{font-size:14px;line-height:2;margin:6px 0 10px}
+.tdi h4{margin:14px 0 6px;font-size:13px;color:var(--c1)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}.tchips span{font-size:12px;padding:6px 11px;border-radius:99px;background:color-mix(in srgb,var(--c1) 14%,transparent);border:1px solid color-mix(in srgb,var(--c1) 30%,transparent);opacity:0;transform:scale(.8)}
+.tchips.w span{background:color-mix(in srgb,#fb7185 13%,transparent);border-color:color-mix(in srgb,#fb7185 30%,transparent)}
+.tc.open .tchips span{animation:tpop .4s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(.15s + var(--j,0)*.07s)}
+@keyframes tpop{to{opacity:1;transform:none}}
+.ttip{margin-top:14px;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 16%,transparent),color-mix(in srgb,var(--c2) 16%,transparent));font-size:13px;line-height:1.9}
+.torb{flex:0 0 92px;height:92px;position:relative;display:flex;align-items:center;justify-content:center;font-size:42px}
+.torb::before{content:"";position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,var(--c1),var(--c2),var(--c1));opacity:.35;animation:tspin 9s linear infinite;filter:blur(1px)}
+.torb::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg2);border:2px dashed color-mix(in srgb,var(--c1) 55%,transparent);animation:tspin 14s linear infinite reverse}
+.torb b{position:relative;z-index:1;animation:tfl 3.6s ease-in-out infinite;font-weight:400}
+@keyframes tspin{to{transform:rotate(360deg)}}
+.tsex{display:flex;gap:8px;margin:2px 0 12px}
+.lite .tsp,.lite details.tg,.lite details.tg>summary,.lite details.tg>summary::before,.lite .tc,.lite .tfig svg,.lite .torb::before,.lite .torb::after,.lite .torb b{animation:none!important}
+.lite .tc .tchips span{animation:none!important;opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -458,6 +502,7 @@ html[dir=ltr] details.acc>summary::after{margin-right:0;margin-left:auto}
         <div class="row" style="margin-top:12px"><span class="chip">حدود ۵ دقیقه</span><div class="sp"></div><button class="btn" id="stG">شروع</button></div></div>
       <div class="card"><div class="row"><div class="ico" style="background:var(--g2)">🧩</div><div><b>تست MBTI</b><p>تایپ شخصیتی ۱۶‌گانه با درصد هر بُعد (۳۲ سؤال)</p></div></div>
         <div class="row" style="margin-top:12px"><span class="chip">حدود ۱۰ دقیقه</span><div class="sp"></div><button class="btn pink" id="stM">شروع</button></div></div>
+      <div class="card tile" data-go="types" style="text-align:start"><div class="row"><div class="ico" style="background:var(--g)">📚</div><div><b>انواع تایپ‌های شخصیتی</b><p>۱۶ تایپ MBTI و کهن‌الگوهای یونان با توضیح کامل</p></div></div></div>
           </div>
     <h2 id="resH" style="display:none">نتیجه‌ی گرافیکی</h2>
     <div class="card" id="resCard" style="display:none"></div>
@@ -506,6 +551,15 @@ html[dir=ltr] details.acc>summary::after{margin-right:0;margin-left:auto}
 
   <!-- PANEL -->
   
+
+  <!-- TYPES -->
+  <section class="page" id="p-types">
+    <button class="btn ghost" data-go="exams" style="margin-bottom:12px">→ بازگشت</button>
+    <div class="thero"><div class="tsp tsp1">✦</div><div class="tsp tsp2">✧</div><div class="tsp tsp3">✦</div>
+      <h1>انواع تایپ‌های شخصیتی</h1><p>همه‌ی تایپ‌های MBTI و کهن‌الگوهای یونان؛ روی هر کارت بزن تا توضیح کامل را ببینی.</p></div>
+    <div class="tabs" id="typesTabs"><button data-t="m" class="on">🧩 تایپ‌های MBTI</button><button data-t="g">⚡ کهن‌الگوهای یونان</button></div>
+    <div id="typesBox"></div>
+  </section>
 
   <section class="page" id="p-test">
     <div id="testBox"></div>
@@ -637,6 +691,7 @@ function go(p){
   if(p==='recs') loadRecs();
   if(p==='daily') loadDaily();
   if(p==='profile') loadProfile();
+  if(p==='types') loadTypes();
   if(p==='compat'){ if(cRoom) openRoom(cRoom); else compatHome(); }
 }
 document.addEventListener('click',e=>{
@@ -1206,7 +1261,9 @@ async function finishTest(){
   }
   tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><h1>نتیجه‌ی آزمون 🎉</h1></div><div class="card">${head}${viz}</div>
    <h2>تحلیل هوش مصنوعی</h2><div id="anBox"><div class="card row"><span class="dots"><i></i><i></i><i></i></span><p>در حال نوشتن تحلیل شخصیت…</p></div></div>
-   <div class="row" style="margin-top:16px;gap:8px"><button class="btn" data-go="ai" style="flex:1">💬 گفتگو درباره‌ی نتیجه</button><button class="btn ghost" id="tdone">بستن</button></div>`;
+   <div class="row" style="margin-top:16px;gap:8px"><button class="btn" data-go="ai" style="flex:1">💬 گفتگو درباره‌ی نتیجه</button><button class="btn ghost" id="tdone">بستن</button></div>
+   <button class="btn ghost" id="ttype" style="width:100%;margin-top:8px">📚 درباره‌ی این تایپ</button>`;
+  $('#ttype').onclick=()=>{ const key=res.kind==='g'?((window.TYPES&&TYPES.arch.find(a=>a.name.fa===res.dom)||{}).k||''):res.type; exitTest(); loadResult(); openType(res.kind==='g'?'g':'m',key); };
   $('#tx').onclick=$('#tdone').onclick=()=>{const c=compatRoom; exitTest();loadResult(); if(c){ cRoom=c; go('compat'); }};
   setTimeout(()=>$$('.bar>i[data-w]',tbox()).forEach(i=>i.style.width=i.dataset.w+'%'),80);
   const payload=res.kind==='g'?{kind:'g',gender:res.gender,dom:res.dom,rows:res.rows.map(r=>({n:r.n,en:r.en,p:+r.p.toFixed(1)}))}:{kind:'m',type:res.type,dims:res.dims};
@@ -1391,6 +1448,57 @@ function setHi(n){ const h=document.getElementById('hi'); if(h) h.textContent='�
 })();
 
 window.addEventListener('langchange',()=>{ try{ const p=document.getElementById('p-daily'); if(p&&p.classList.contains('on')&&typeof drawDaily==='function') drawDaily(); }catch(_){} });
+
+/* ====== انواع تایپ‌ها ====== */
+let TYP_TAB='m',TYP_SEX='M',TYP_OPEN=null;
+function typesLoad(){ return window.TYPES?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='types.js?v=2'; sc.onload=res; sc.onerror=()=>rej(new Error('types')); document.head.appendChild(sc); }); }
+async function loadTypes(){ try{ await typesLoad(); }catch(e){ return toast('بارگذاری ممکن نشد'); } drawTypes(); }
+const tyL=()=>{ try{ return window.getLang&&getLang()==='fa'?'fa':'en'; }catch(_){ return 'fa'; } };
+const T_ACC={INTJ:'♟️',INTP:'🧪',ENTJ:'🚩',ENTP:'💡',INFJ:'🔮',INFP:'🌙',ENFJ:'🌟',ENFP:'🎈',ISTJ:'📋',ISFJ:'🛡️',ESTJ:'🗂️',ESFJ:'🤝',ISTP:'🔧',ISFP:'🎨',ESTP:'🚀',ESFP:'🎭'};
+const T_ARC={M:[['#7c5cff','#38bdf8'],['#0ea5e9','#22d3ee'],['#475569','#a78bfa'],['#f59e0b','#fde047'],['#10b981','#5eead4'],['#ef4444','#fb923c'],['#f97316','#fbbf24'],['#a855f7','#f472b6']],F:[['#8b5cf6','#38bdf8'],['#22c55e','#a3e635'],['#f97316','#fbbf24'],['#6366f1','#c084fc'],['#eab308','#84cc16'],['#ec4899','#c084fc'],['#f43f5e','#fb7185']]};
+function figure(code,c1,c2){
+  let h=0; for(const ch of code) h=(h*31+ch.charCodeAt(0))>>>0;
+  const sk=['#f2c9a0','#e0a97c','#c98f64','#f6d7b8','#a9714b'][h%5], hr=['#3b2a4a','#5a3a2a','#22223b','#7a4b2a','#8a8fa8','#b0476a'][(h>>3)%6], st=(h>>6)%3, gl=(h>>9)%3===0;
+  const hair=st===1?`<polygon points="34,54 38,26 60,14 84,26 88,54 82,96 70,60 50,60 38,96" fill="${hr}"/><polygon points="60,14 84,26 88,54 82,96 70,60" fill="#000" opacity=".16"/>`
+    :st===2?`<circle cx="60" cy="14" r="11" fill="${hr}"/><polygon points="38,50 44,26 62,18 82,28 82,50 72,36 50,38" fill="${hr}"/><polygon points="62,18 82,28 82,50 72,36" fill="#000" opacity=".16"/>`
+    :`<polygon points="38,50 42,24 62,16 82,26 82,50 72,34 50,36" fill="${hr}"/><polygon points="62,16 82,26 82,50 72,34" fill="#000" opacity=".16"/>`;
+  return `<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="146" rx="34" ry="5" fill="#000" opacity=".15"/>
+  <polygon points="22,150 32,100 60,90 88,100 98,150" fill="${c1}"/><polygon points="60,90 88,100 98,150 60,150" fill="#000" opacity=".18"/><polygon points="22,150 32,100 60,90 44,150" fill="#fff" opacity=".12"/>
+  <polygon points="48,92 60,112 72,92" fill="#fff" opacity=".9"/><polygon points="57,100 63,100 64,126 60,132 56,126" fill="${c2}"/>
+  <rect x="53" y="76" width="14" height="18" fill="${sk}"/><rect x="53" y="76" width="14" height="18" fill="#000" opacity=".12"/>
+  <polygon points="40,50 46,28 74,28 80,50 74,78 60,86 46,78" fill="${sk}"/><polygon points="60,28 74,28 80,50 74,78 60,86" fill="#000" opacity=".1"/>${hair}
+  <circle cx="52" cy="56" r="2.4" fill="#2b2140"/><circle cx="68" cy="56" r="2.4" fill="#2b2140"/><path d="M46 50 L57 49 M63 49 L74 50" stroke="${hr}" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M53 70 Q60 75 67 70" stroke="#7a3b3b" stroke-width="2" fill="none" stroke-linecap="round"/>${gl?'<g stroke="#2b2140" stroke-width="1.8" fill="rgba(255,255,255,.15)"><rect x="45" y="50" width="14" height="12" rx="3"/><rect x="61" y="50" width="14" height="12" rx="3"/><path d="M59 56 H61"/></g>':''}
+  <text x="98" y="136" font-size="24" text-anchor="middle">${T_ACC[code]||'✨'}</text></svg>`;
+}
+function tdetail(o){
+  const ch=(a,cls)=>`<div class="tchips ${cls||''}">${a.map((x,j)=>`<span style="--j:${j}">${esc(x)}</span>`).join('')}</div>`;
+  return `<div class="tdi"><p class="tdd">${esc(o.d)}</p><h4>✅ نقاط قوت</h4>${ch(o.s)}<h4>⚠️ نقاط ضعف</h4>${ch(o.w,'w')}<h4>💼 مسیرهای شغلی</h4><p class="tdd" style="margin:0">${esc(o.j)}</p><h4>💞 در روابط</h4><p class="tdd" style="margin:0">${esc(o.r)}</p><div class="ttip">🌱 <b>پیشنهاد رشد:</b> ${esc(o.p)}</div></div>`;
+}
+function drawTypes(){
+  const box=$('#typesBox'); if(!box||!window.TYPES) return;
+  const T=TYPES,L=tyL(); let h='';
+  $$('#typesTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TYP_TAB));
+  if(TYP_TAB==='m'){
+    h=Object.keys(T.groups).map((gk,gi)=>{
+      const g=T.groups[gk],items=T.mbti.filter(x=>x.g===gk);
+      return `<details class="tg" ${gi===0||items.some(x=>x.k===TYP_OPEN)?'open':''} style="--c1:${g.c1};--c2:${g.c2};--gi:${gi}"><summary><div class="tgt"><b>${g.fa}</b><span>${fa(items.length)} تایپ · ${g.s}</span></div><div class="tgm">${items.map(x=>`<i>${figure(x.k,g.c1,g.c2)}</i>`).join('')}</div></summary>
+      <div class="tlist">${items.map((x,i)=>{const o=x[L];return `<article class="tc${x.k===TYP_OPEN?' open':''}" data-k="${x.k}" style="--i:${i}"><button class="tch"><div class="tfig">${figure(x.k,g.c1,g.c2)}</div><div class="tcm"><h3>${esc(o.n)}</h3><b class="tcode" data-notr>${x.k}</b><p>${esc(o.t)}</p></div><span class="tchev">⌄</span></button><div class="tdet"><div>${tdetail(o)}</div></div></article>`;}).join('')}</div></details>`;
+    }).join('');
+  } else {
+    const items=T.arch.filter(a=>a.sex===TYP_SEX), pal=T_ARC[TYP_SEX];
+    h=`<div class="tsex"><button class="btn ${TYP_SEX==='M'?'':'ghost'}" data-sx="M" style="flex:1">🧔 خدایان (مردان)</button><button class="btn ${TYP_SEX==='F'?'':'ghost'}" data-sx="F" style="flex:1">👩 الهه‌ها (زنان)</button></div><div class="tlist" style="padding:0">`+items.map((a,i)=>{const o=a[L],c=pal[i%pal.length];return `<article class="tc${a.k===TYP_OPEN?' open':''}" data-k="${a.k}" style="--i:${i};--c1:${c[0]};--c2:${c[1]}"><button class="tch"><div class="torb"><b>${a.e}</b></div><div class="tcm"><h3>${esc(a.name[L])}</h3><b class="tcode" data-notr>${esc(a.name.en)}</b><p>${esc(o.n)} — ${esc(o.t)}</p></div><span class="tchev">⌄</span></button><div class="tdet"><div>${tdetail(o)}</div></div></article>`;}).join('')+'</div>';
+  }
+  box.innerHTML=h;
+  if(TYP_OPEN){ const el=box.querySelector('.tc.open'); if(el) setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),350); TYP_OPEN=null; }
+}
+function openType(kind,key){ TYP_TAB=kind==='g'?'g':'m'; TYP_OPEN=key||null; if(kind==='g'&&window.TYPES){ const a=TYPES.arch.find(x=>x.k===key); if(a) TYP_SEX=a.sex; } go('types'); }
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('#typesTabs button'); if(tb){ TYP_TAB=tb.dataset.t; hap(); drawTypes(); return; }
+  const sx=e.target.closest('[data-sx]'); if(sx){ TYP_SEX=sx.dataset.sx; hap(); drawTypes(); return; }
+  const ch=e.target.closest('#typesBox .tch'); if(ch){ const art=ch.closest('.tc'),was=art.classList.contains('open'); $$('#typesBox .tc.open').forEach(x=>x.classList.remove('open')); if(!was){ art.classList.add('open'); hap(); setTimeout(()=>art.scrollIntoView({block:'nearest',behavior:'smooth'}),300); } }
+});
+window.addEventListener('langchange',()=>{ const p=document.getElementById('p-types'); if(p&&p.classList.contains('on')) drawTypes(); });
 /* ====== شروع ====== */
 (async()=>{
   await tgReady;
