@@ -600,7 +600,7 @@ nav button[data-go=types].on::before{display:none}
     <button class="btn ghost" data-go="exams" style="margin-bottom:12px">→ بازگشت</button>
     <div class="thero"><div class="tsp tsp1">✦</div><div class="tsp tsp2">✧</div><div class="tsp tsp3">✦</div>
       <h1>انواع تایپ‌های شخصیتی</h1><p>همه‌ی تایپ‌های MBTI و کهن‌الگوهای یونان؛ روی هر کارت بزن تا توضیح کامل را ببینی.</p></div>
-    <div class="tabs" id="typesTabs"><button data-t="m" class="on">🧩 تایپ‌های MBTI</button><button data-t="g">⚡ کهن‌الگوهای یونان</button></div>
+    <div class="tabs" id="typesTabs"><button data-t="m" class="on">🧩 تایپ‌های MBTI</button><button data-t="g">⚡ کهن‌الگوهای یونان</button><button data-t="e">🔢 انیاگرام</button><button data-t="a">🔗 سبک دلبستگی</button><button data-t="l">💞 زبان‌های عشق</button></div>
     <div id="typesBox"></div>
   </section>
 
@@ -1501,7 +1501,8 @@ window.addEventListener('langchange',()=>{ try{ const p=document.getElementById(
 /* ====== انواع تایپ‌ها ====== */
 let TYP_TAB='m',TYP_SEX='M',TYP_OPEN=null;
 function typesLoad(){ return window.TYPES?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='types.js?v=2'; sc.onload=res; sc.onerror=()=>rej(new Error('types')); document.head.appendChild(sc); }); }
-async function loadTypes(){ try{ await typesLoad(); }catch(e){ return toast('بارگذاری ممکن نشد'); } drawTypes(); }
+function types2Load(){ return window.TYPES2?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='types2.js?v=1'; sc.onload=res; sc.onerror=()=>rej(new Error('types2')); document.head.appendChild(sc); }); }
+async function loadTypes(){ try{ await typesLoad(); if(TYP_TAB==='e'||TYP_TAB==='a'||TYP_TAB==='l') await types2Load(); }catch(e){ return toast('بارگذاری ممکن نشد'); } drawTypes(); }
 const tyL=()=>{ try{ return window.getLang&&getLang()==='fa'?'fa':'en'; }catch(_){ return 'fa'; } };
 const T_ACC={INTJ:'♟️',INTP:'🧪',ENTJ:'🚩',ENTP:'💡',INFJ:'🔮',INFP:'🌙',ENFJ:'🌟',ENFP:'🎈',ISTJ:'📋',ISFJ:'🛡️',ESTJ:'🗂️',ESFJ:'🤝',ISTP:'🔧',ISFP:'🎨',ESTP:'🚀',ESFP:'🎭'};
 const T_ARC={M:[['#7c5cff','#38bdf8'],['#0ea5e9','#22d3ee'],['#475569','#a78bfa'],['#f59e0b','#fde047'],['#10b981','#5eead4'],['#ef4444','#fb923c'],['#f97316','#fbbf24'],['#a855f7','#f472b6']],F:[['#8b5cf6','#38bdf8'],['#22c55e','#a3e635'],['#f97316','#fbbf24'],['#6366f1','#c084fc'],['#eab308','#84cc16'],['#ec4899','#c084fc'],['#f43f5e','#fb7185']]};
@@ -1520,15 +1521,20 @@ function figure(code,c1,c2){
   <path d="M53 70 Q60 75 67 70" stroke="#7a3b3b" stroke-width="2" fill="none" stroke-linecap="round"/>${gl?'<g stroke="#2b2140" stroke-width="1.8" fill="rgba(255,255,255,.15)"><rect x="45" y="50" width="14" height="12" rx="3"/><rect x="61" y="50" width="14" height="12" rx="3"/><path d="M59 56 H61"/></g>':''}
   <text x="98" y="136" font-size="24" text-anchor="middle">${T_ACC[code]||'✨'}</text></svg>`;
 }
-function tdetail(o){
+const T2LAB={e:['💼 مسیرهای شغلی','💞 در روابط'],a:['🧭 در کار و زندگی','💞 در روابط'],l:['🎁 چطور محبت کنی','💞 در روابط']};
+function tdetail(o,kind){ const LB=T2LAB[kind]||T2LAB.e;
   const ch=(a,cls)=>`<div class="tchips ${cls||''}">${a.map((x,j)=>`<span style="--j:${j}">${esc(x)}</span>`).join('')}</div>`;
-  return `<div class="tdi"><p class="tdd">${esc(o.d)}</p><h4>✅ نقاط قوت</h4>${ch(o.s)}<h4>⚠️ نقاط ضعف</h4>${ch(o.w,'w')}<h4>💼 مسیرهای شغلی</h4><p class="tdd" style="margin:0">${esc(o.j)}</p><h4>💞 در روابط</h4><p class="tdd" style="margin:0">${esc(o.r)}</p><div class="ttip">🌱 <b>پیشنهاد رشد:</b> ${esc(o.p)}</div></div>`;
+  return `<div class="tdi"><p class="tdd">${esc(o.d)}</p><h4>✅ نقاط قوت</h4>${ch(o.s)}<h4>⚠️ نقاط ضعف</h4>${ch(o.w,'w')}<h4>${LB[0]}</h4><p class="tdd" style="margin:0">${esc(o.j)}</p><h4>${LB[1]}</h4><p class="tdd" style="margin:0">${esc(o.r)}</p><div class="ttip">🌱 <b>پیشنهاد رشد:</b> ${esc(o.p)}</div></div>`;
 }
 function drawTypes(){
   const box=$('#typesBox'); if(!box||!window.TYPES) return;
   const T=TYPES,L=tyL(); let h='';
   $$('#typesTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TYP_TAB));
-  if(TYP_TAB==='m'){
+  if(TYP_TAB==='e'||TYP_TAB==='a'||TYP_TAB==='l'){
+    if(!window.TYPES2){ types2Load().then(drawTypes).catch(()=>toast('بارگذاری ممکن نشد')); return; }
+    const items=window.TYPES2[TYP_TAB];
+    h=`<div class="tlist" style="padding:0">`+items.map((a,i)=>{const o=a[L];return `<article class="tc${a.k===TYP_OPEN?' open':''}" data-k="${a.k}" style="--i:${i};--c1:${a.c1};--c2:${a.c2}"><button class="tch"><div class="torb"><b>${a.e}</b></div><div class="tcm"><h3>${esc(a.name[L])}</h3><b class="tcode" data-notr>${TYP_TAB==='e'?(L==='fa'?'تیپ ':'Type ')+a.k:esc(a.name.en)}</b><p>${esc(o.t)}</p></div><span class="tchev">⌄</span></button><div class="tdet"><div>${tdetail(o,TYP_TAB)}</div></div></article>`;}).join('')+'</div>';
+  } else if(TYP_TAB==='m'){
     h=Object.keys(T.groups).map((gk,gi)=>{
       const g=T.groups[gk],items=T.mbti.filter(x=>x.g===gk);
       return `<details class="tg" ${gi===0||items.some(x=>x.k===TYP_OPEN)?'open':''} style="--c1:${g.c1};--c2:${g.c2};--gi:${gi}"><summary><div class="tgt"><b>${g.fa}</b><span>${fa(items.length)} تایپ · ${g.s}</span></div><div class="tgm">${items.map(x=>`<i>${figure(x.k,g.c1,g.c2)}</i>`).join('')}</div></summary>
@@ -1541,7 +1547,7 @@ function drawTypes(){
   box.innerHTML=h;
   if(TYP_OPEN){ const el=box.querySelector('.tc.open'); if(el) setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),350); TYP_OPEN=null; }
 }
-function openType(kind,key){ TYP_TAB=kind==='g'?'g':'m'; TYP_OPEN=key||null; if(kind==='g'&&window.TYPES){ const a=TYPES.arch.find(x=>x.k===key); if(a) TYP_SEX=a.sex; } go('types'); }
+function openType(kind,key){ TYP_TAB=(kind==='g'||kind==='e'||kind==='a'||kind==='l')?kind:'m'; TYP_OPEN=key||null; if(kind==='g'&&window.TYPES){ const a=TYPES.arch.find(x=>x.k===key); if(a) TYP_SEX=a.sex; } go('types'); }
 document.addEventListener('click',e=>{
   const tb=e.target.closest('#typesTabs button'); if(tb){ TYP_TAB=tb.dataset.t; hap(); drawTypes(); return; }
   const sx=e.target.closest('[data-sx]'); if(sx){ TYP_SEX=sx.dataset.sx; hap(); drawTypes(); return; }
@@ -1605,8 +1611,10 @@ async function t2Finish(){
   tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><h1>نتیجه‌ی آزمون 🎉</h1></div><div class="card">${head}${viz}</div>
    <h2>تحلیل هوش مصنوعی</h2><div id="anBox"><div class="card row"><span class="dots"><i></i><i></i><i></i></span><p>در حال نوشتن تحلیل شخصیت…</p></div></div>
    <div class="row" style="margin-top:16px;gap:8px"><button class="btn" id="t2c" style="flex:1">🧭 گفتگو با مربی هوشمند</button><button class="btn ghost" id="tdone">بستن</button></div>
+   <button class="btn ghost" id="t2t" style="width:100%;margin-top:8px">📚 درباره‌ی این تایپ</button>
    <button class="btn ghost" id="t2s" style="width:100%;margin-top:8px">📨 ارسال نتیجه به دوستان</button>`;
   $('#tx').onclick=$('#tdone').onclick=()=>{ T2=null; pageTest(false); t2Results(); };
+  $('#t2t').onclick=()=>{ T2=null; pageTest(false); openType(t.id,top); };
   $('#t2c').onclick=()=>{ T2=null; pageTest(false); setCoach(true); go('ai'); };
   $('#t2s').onclick=()=>{ const l='https://t.me/'+CFG.BOT; const txt=D.emoji+' '+D[L].title+': '+info[0]+'\n'+(L==='fa'?'تو چی؟ آزمونش رو توی آرتمیس بده 👇':'What about you? Try it in Artemis 👇'); const u='https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent(txt); if(tg&&tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u,'_blank'); };
   setTimeout(()=>$$('.bar>i[data-w]',tbox()).forEach(i=>i.style.width=i.dataset.w+'%'),80);
