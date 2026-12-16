@@ -480,6 +480,24 @@ nav button[data-go=types].on::before{display:none}
 @media (min-width:1000px){nav button[data-go=types]::before{top:10px;inset-inline-end:auto;inset-inline-start:34px}}
 .lite .tile-types,.lite .tile-types::before,.lite .tile-types::after,.lite .tile-types .ico.i3,.lite nav button[data-go=types]::before{animation:none!important}
 @media (max-width:699px){nav button{min-width:0;padding:0 1px;font-size:9.5px;white-space:nowrap}nav button span.i3n{width:26px;height:26px}nav button:not(.on){text-overflow:ellipsis}}
+
+/* ===== جدید: آزمون‌ها، استریک، مربی ===== */
+.t2c{position:relative;overflow:hidden}
+.t2c::before{content:"";position:absolute;inset:0;background:var(--gr);opacity:.1;pointer-events:none}
+.t2c .ico{background:var(--gr)!important;animation:fl 4.5s ease-in-out infinite}
+.stk{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:linear-gradient(120deg,rgba(249,115,22,.18),rgba(244,63,94,.16));border:1px solid rgba(249,115,22,.35);margin-bottom:12px;animation:tin .5s both}
+.stk .fl{font-size:34px;line-height:1;animation:flame 1.6s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 4px 10px rgba(249,115,22,.55))}
+.stk.zero .fl{filter:grayscale(1) opacity(.55);animation:none}
+@keyframes flame{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.14,1.22) rotate(3deg)}}
+.stk b{font-size:20px}.stk p{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.stkh{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:linear-gradient(120deg,rgba(249,115,22,.2),rgba(244,63,94,.18));border:1px solid rgba(249,115,22,.4);font-size:13px;cursor:pointer;margin-top:12px;animation:tin .5s both}
+.stkh span{display:inline-block;animation:flame 1.6s ease-in-out infinite}
+.rmd{margin-bottom:12px}.rmd .sw{width:46px;height:26px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;cursor:pointer;flex:0 0 auto;transition:background .25s}
+.rmd .sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s}
+.rmd .sw.on{background:var(--g);border-color:transparent}.rmd .sw.on::after{transform:translateX(-20px)}
+[dir=ltr] .rmd .sw.on::after{transform:translateX(20px)}
+.rmd select{border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:10px;padding:6px 8px;font:inherit}
+.lite .stk,.lite .stkh,.lite .stk .fl,.lite .stkh span,.lite .t2c .ico{animation:none!important}
 </style>
 </head>
 <body>
@@ -496,6 +514,7 @@ nav button[data-go=types].on::before{display:none}
       <p>آزمون کهن‌الگوهای یونان و MBTI، تحلیل با هوش مصنوعی و پیشنهاد فیلم و آهنگ — همه در یک جا.</p>
       <div style="margin-top:14px;display:flex;gap:8px"><button class="btn ghost" style="background:rgba(255,255,255,.22);color:#fff" data-go="exams">شروع آزمون</button></div>
     </div>
+    <div id="hStreak"></div>
     <h2>دسترسی سریع</h2>
     <div class="grid">
       <div class="card tile" data-go="exams"><div class="ico">🏛</div><b>آزمون‌ها</b><p>کهن‌الگو و MBTI</p></div>
@@ -519,8 +538,10 @@ nav button[data-go=types].on::before{display:none}
         <div class="row" style="margin-top:12px"><span class="chip">حدود ۵ دقیقه</span><div class="sp"></div><button class="btn" id="stG">شروع</button></div></div>
       <div class="card"><div class="row"><div class="ico" style="background:var(--g2)">🧩</div><div><b>تست MBTI</b><p>تایپ شخصیتی ۱۶‌گانه با درصد هر بُعد (۳۲ سؤال)</p></div></div>
         <div class="row" style="margin-top:12px"><span class="chip">حدود ۱۰ دقیقه</span><div class="sp"></div><button class="btn pink" id="stM">شروع</button></div></div>
+      <div id="t2List" class="list" style="gap:12px"></div>
       <div class="card tile" data-go="types" style="text-align:start"><div class="row"><div class="ico" style="background:var(--g)">📚</div><div><b>انواع تایپ‌های شخصیتی</b><p>۱۶ تایپ MBTI و کهن‌الگوهای یونان با توضیح کامل</p></div></div></div>
           </div>
+    <h2 id="t2H" style="display:none">نتیجه‌ی آزمون‌های دیگر</h2><div id="t2Res"></div>
     <h2 id="resH" style="display:none">نتیجه‌ی گرافیکی</h2>
     <div class="card" id="resCard" style="display:none"></div>
   </section>
@@ -528,6 +549,8 @@ nav button[data-go=types].on::before{display:none}
   <!-- AI -->
   <section class="page" id="p-ai">
     <h1>گفتگو با هوش مصنوعی</h1><p>دربارهٔ تایپ شخصیتی، کار، روابط و تحصیل بپرس.</p>
+    <div class="tabs" id="aiMode" style="margin-top:12px"><button data-m="chat" class="on">💬 گفتگو درباره‌ی نتیجه</button><button data-m="coach">🧭 مربی هوشمند</button></div>
+    <div class="chips" id="coachQ" style="display:none"></div>
     <div class="chat" id="chat" style="margin-top:14px"></div>
     <div style="height:70px"></div>
   </section>
@@ -539,6 +562,7 @@ nav button[data-go=types].on::before{display:none}
 
   <section class="page" id="p-daily">
     <h1>فعالیت‌های روزانه و هفتگی 📅</h1><p>چند لیست بساز، برای هر کار ساعت و روزهای هفته بگذار. کاری که ساعتش بگذرد و انجام نشده باشد ✕ قرمز می‌خورد و دیگر قابل تغییر نیست.</p>
+    <div id="dStreak"></div>
     <div class="tabs" id="dTabs" style="margin-top:14px"><button class="on" data-dtab="lists">📝 لیست‌های من</button><button data-dtab="jobs">💼 کارفرما / کارآموز</button></div>
     <div id="dBox"></div><div id="jBox" style="display:none"></div>
   </section>
@@ -710,6 +734,9 @@ function go(p){
   if(p==='daily') loadDaily();
   if(p==='profile') loadProfile();
   if(p==='types') loadTypes();
+  if(p==='exams') t2Init();
+  if(p==='home') drawHomeStreak();
+  if(p==='daily') drawStreak();
   if(p==='compat'){ if(cRoom) openRoom(cRoom); else compatHome(); }
 }
 document.addEventListener('click',e=>{
@@ -753,7 +780,7 @@ addMsg('سلام! من همراه تو هستم 🌟 هر چه دربارهٔ ش
 async function send(){
   const i=$('#cin'),t=i.value.trim(); if(!t||busy) return; i.value=''; busy=true; hap();
   addMsg(t,'u'); const w=addMsg('','a'); w.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
-  const r=await api('chat',{text:t}); w.textContent=(r&&r.reply)||'پاسخی دریافت نشد.'; busy=false;
+  const r=COACH?await api('coach',{text:t,today:todayStr()}):await api('chat',{text:t}); w.textContent=(r&&r.reply)||'پاسخی دریافت نشد.'; busy=false;
 }
 $('#csend').onclick=send; $('#cin').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 
@@ -770,7 +797,7 @@ drawThemes();
 /* ====== سازگاری ====== */
 let cRoom=null,cMode='friend',cTest='m',cN=3,compatRoom=null;
 const MODEN={friend:'👥 دوستانه',love:'💕 عاشقانه'}, TESTN={m:'MBTI',g:'کهن‌الگوهای یونان'};
-const roomLink=c=>`https://t.me/${CFG.BOT}?startapp=room_${c}`;
+const roomLink=c=>`https://t.me/${CFG.BOT}?start=room_${c}`;
 const cbox=()=>$('#cBox');
 function cCopy(t){ try{ navigator.clipboard.writeText(t).then(()=>toast('کپی شد ✅'),()=>cCopy2(t)); }catch(_){ cCopy2(t); } }
 function cCopy2(t){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');toast('کپی شد ✅');}catch(_){toast('کپی نشد');} a.remove(); }
@@ -866,7 +893,7 @@ function istate(i,ds){
   if(i.time&&tmin(i.time)<=nowMin()){ if(i.cd===td&&i.cm!=null&&tmin(i.time)<=i.cm) return {st:'wait',lock:false}; return {st:'bad',lock:true}; }
   return {st:'wait',lock:false};
 }
-function dPersist(){ try{ localStorage.setItem('artemis_lists',JSON.stringify(DL)); }catch(_){} clearTimeout(dSave); dSave=setTimeout(()=>api('lists_save',{lists:DL}),500); }
+function dPersist(){ try{ localStorage.setItem('artemis_lists',JSON.stringify(DL)); }catch(_){} clearTimeout(dSave); dSave=setTimeout(()=>api('lists_save',{lists:DL}).then(()=>{ try{ drawStreak(true); }catch(_){} }),500); }
 async function loadDaily(){
   const box=$('#dBox'); if(!DL.length) box.innerHTML='<div class="skel"></div>';
   const r=await api('lists_get');
@@ -1280,7 +1307,8 @@ async function finishTest(){
   tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><h1>نتیجه‌ی آزمون 🎉</h1></div><div class="card">${head}${viz}</div>
    <h2>تحلیل هوش مصنوعی</h2><div id="anBox"><div class="card row"><span class="dots"><i></i><i></i><i></i></span><p>در حال نوشتن تحلیل شخصیت…</p></div></div>
    <div class="row" style="margin-top:16px;gap:8px"><button class="btn" data-go="ai" style="flex:1">💬 گفتگو درباره‌ی نتیجه</button><button class="btn ghost" id="tdone">بستن</button></div>
-   <button class="btn ghost" id="ttype" style="width:100%;margin-top:8px">📚 درباره‌ی این تایپ</button>`;
+   <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost" id="ttype" style="flex:1">📚 درباره‌ی این تایپ</button><button class="btn ghost" id="tcmp" style="flex:1">👥 مقایسه با دوستان</button></div>`;
+  $('#tcmp').onclick=async()=>{ const b=$('#tcmp'); b.disabled=true; const r=await api('room_create',{mode:'friend',test:res.kind==='g'?'g':'m',n:2}); if(r&&r.room){ exitTest(); loadResult(); cRoom=r.room.code; go('compat'); } else { b.disabled=false; toast('ساخت گروه ناموفق بود'); } };
   $('#ttype').onclick=()=>{ const key=res.kind==='g'?((window.TYPES&&TYPES.arch.find(a=>a.name.fa===res.dom)||{}).k||''):res.type; exitTest(); loadResult(); openType(res.kind==='g'?'g':'m',key); };
   $('#tx').onclick=$('#tdone').onclick=()=>{const c=compatRoom; exitTest();loadResult(); if(c){ cRoom=c; go('compat'); }};
   setTimeout(()=>$$('.bar>i[data-w]',tbox()).forEach(i=>i.style.width=i.dataset.w+'%'),80);
@@ -1518,6 +1546,105 @@ document.addEventListener('click',e=>{
   const ch=e.target.closest('#typesBox .tch'); if(ch){ const art=ch.closest('.tc'),was=art.classList.contains('open'); $$('#typesBox .tc.open').forEach(x=>x.classList.remove('open')); if(!was){ art.classList.add('open'); hap(); setTimeout(()=>art.scrollIntoView({block:'nearest',behavior:'smooth'}),300); } }
 });
 window.addEventListener('langchange',()=>{ const p=document.getElementById('p-types'); if(p&&p.classList.contains('on')) drawTypes(); });
+
+/* ====== آزمون‌های جدید: انیاگرام، دلبستگی، زبان عشق ====== */
+let T2=null;
+const T2OPT=['کاملاً مخالفم','مخالفم','نظری ندارم','موافقم','کاملاً موافقم'];
+function t2Load(){ return window.TESTS2?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='tests2.js?v=1'; sc.onload=res; sc.onerror=()=>rej(new Error('t2')); document.head.appendChild(sc); }); }
+const t2L=()=>(window.getLang&&getLang()==='fa')?'fa':'en';
+async function t2Init(){ try{ await t2Load(); }catch(_){ return; } drawT2List(); t2Results(); }
+function drawT2List(){
+  const el=$('#t2List'); if(!el||!window.TESTS2) return; const L=t2L();
+  el.innerHTML=Object.keys(TESTS2).map(id=>{ const D=TESTS2[id],o=D[L]; return `<div class="card t2c" style="--gr:${D.grad}"><div class="row"><div class="ico">${D.emoji}</div><div><b>${esc(o.title)}</b><p>${esc(o.sub)}</p></div></div><div class="row" style="margin-top:12px"><span class="chip">${esc(o.tag)}</span><div class="sp"></div><button class="btn" data-t2="${id}">شروع</button></div></div>`; }).join('');
+}
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-t2]'); if(!b) return; try{ await t2Load(); }catch(_){ return toast('بارگذاری سؤال‌ها ممکن نشد'); } hap(); t2Begin(b.dataset.t2); });
+function t2Begin(id){ T2={id,i:0,a:[],dir:'next'}; pageTest(true); t2Q(); }
+function t2Q(){
+  const t=T2,D=TESTS2[t.id],n=D.items.length,q=D.items[t.i],sel=t.a[t.i],pct=Math.round(t.i/n*100),qi=t2L()==='fa'?1:2;
+  const body=`<div class="qtxt" style="font-size:19px;line-height:1.9;margin:6px 0 4px">«${esc(q[qi])}»</div><div class="small" style="text-align:center;margin-top:8px">این جمله تا چه حد درباره‌ی شماست؟</div><div class="list" style="margin-top:14px">`+T2OPT.map((l,k)=>`<button class="opt${sel===k?' sel':''}" data-k="${k}"><span class="let">${fa(k+1)}</span><span>${l}</span></button>`).join('')+'</div>';
+  tbox().dataset.dir=t.dir;
+  tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><div class="sp"><div class="row small"><span>سؤال ${fa(t.i+1)} از ${fa(n)}</span><div class="sp"></div><span>${fa(pct)}٪</span></div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div></div></div>
+    <div class="qa${t.dir==='prev'?' prev':t.dir==='same'?' same':''}">${body}</div>
+    <div class="row" style="margin-top:18px"><button class="btn ghost" id="tp" ${t.i?'':'disabled style="opacity:.4"'}>➡️ قبلی</button><div class="sp"></div>${sel!=null&&t.i===n-1?'<button class="btn" id="tf">🏁 پایان و نتیجه</button>':''}</div>`;
+  $('#tx').onclick=()=>{ if(confirm('از آزمون خارج می‌شوی؟ پاسخ‌ها ذخیره نمی‌شوند.')){ T2=null; pageTest(false); } };
+  const tp=$('#tp'); if(tp&&t.i) tp.onclick=()=>{ t.dir='prev'; t.i--; t2Q(); };
+  $$('[data-k]',tbox()).forEach(b=>b.onclick=()=>{
+    if(t.lock) return; const idx=t.i; t.a[idx]=+b.dataset.k; hap(); t.dir=idx<n-1?'next':'same';
+    if(idx<n-1){ t.lock=true; setTimeout(()=>{ t.lock=false; if(T2===t&&t.i===idx) t.i++; t2Q(); $('main').scrollTo(0,0); },180); } else t2Q();
+  });
+  const tf=$('#tf'); if(tf) tf.onclick=t2Finish;
+}
+function t2Score(id,a){
+  const D=TESTS2[id],sc={};
+  D.keys.forEach(k=>{ let sum=0,c=0; D.items.forEach((q,i)=>{ if(q[0]===k){ sum+=a[i]+1; c++; } }); sc[k]=Math.round((sum-c)/(4*c)*1000)/10; });
+  const sorted=D.keys.slice().sort((x,y)=>sc[y]-sc[x]); let top=sorted[0];
+  if(id==='a'&&sc.x>=60&&sc.v>=60&&sc.s<60) top='f';
+  return {sc,top,sorted};
+}
+async function t2Finish(){
+  const t=T2,D=TESTS2[t.id]; const miss=D.items.findIndex((_,i)=>t.a[i]==null);
+  if(miss>=0){ t.i=miss; toast('سؤال '+fa(miss+1)+' بی‌پاسخ مانده است'); return t2Q(); }
+  const {sc,top,sorted}=t2Score(t.id,t.a); hap('medium'); const L=t2L(); const info=D.res[top][L];
+  const mx=Math.max.apply(null,D.keys.map(k=>sc[k]))||1;
+  const head=`<div class="ctr"><div class="small">${esc(D[L].title)}</div><div class="big" style="font-size:30px;letter-spacing:0">${D.emoji} ${esc(info[0])}</div><p>${esc(info[1])}</p></div>`;
+  const viz=radar2(D.keys.map(k=>({label:D.res[k][L][0],v:sc[k]/mx*100})))+`<div class="list" style="margin-top:14px">`+sorted.map(k=>`<div><div class="row small"><span>${esc(D.res[k][L][0])}</span><div class="sp"></div><span>${fa(sc[k].toFixed(1))}٪</span></div><div class="bar" style="margin-top:4px"><i data-w="${(sc[k]/mx*100).toFixed(0)}"></i></div></div>`).join('')+'</div>';
+  tbox().innerHTML=`<div class="thead"><button class="xbtn" id="tx">✕</button><h1>نتیجه‌ی آزمون 🎉</h1></div><div class="card">${head}${viz}</div>
+   <h2>تحلیل هوش مصنوعی</h2><div id="anBox"><div class="card row"><span class="dots"><i></i><i></i><i></i></span><p>در حال نوشتن تحلیل شخصیت…</p></div></div>
+   <div class="row" style="margin-top:16px;gap:8px"><button class="btn" id="t2c" style="flex:1">🧭 گفتگو با مربی هوشمند</button><button class="btn ghost" id="tdone">بستن</button></div>
+   <button class="btn ghost" id="t2s" style="width:100%;margin-top:8px">📨 ارسال نتیجه به دوستان</button>`;
+  $('#tx').onclick=$('#tdone').onclick=()=>{ T2=null; pageTest(false); t2Results(); };
+  $('#t2c').onclick=()=>{ T2=null; pageTest(false); setCoach(true); go('ai'); };
+  $('#t2s').onclick=()=>{ const l='https://t.me/'+CFG.BOT; const txt=D.emoji+' '+D[L].title+': '+info[0]+'\n'+(L==='fa'?'تو چی؟ آزمونش رو توی آرتمیس بده 👇':'What about you? Try it in Artemis 👇'); const u='https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent(txt); if(tg&&tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u,'_blank'); };
+  setTimeout(()=>$$('.bar>i[data-w]',tbox()).forEach(i=>i.style.width=i.dataset.w+'%'),80);
+  try{ if(window.confetti) setTimeout(confetti,350); }catch(_){}
+  const r=await api('save_test2',{kind:t.id,scores:sc});
+  const ab=$('#anBox'); if(ab) ab.innerHTML=(r&&r.analysis)?sections(r.analysis):'<div class="card"><p>تحلیل فعلاً در دسترس نیست؛ نتیجه‌ی بالا ذخیره شد.</p></div>';
+}
+async function t2Results(){
+  try{ await t2Load(); }catch(_){ return; }
+  const r=await api('res2_get'); const L=(r&&r.list)||[]; const h=$('#t2H'),el=$('#t2Res'); if(!el) return;
+  if(!L.length){ if(h) h.style.display='none'; el.innerHTML=''; return; }
+  if(h) h.style.display=''; const lg=t2L();
+  el.innerHTML=L.filter(x=>TESTS2[x.kind]&&TESTS2[x.kind].res[x.top]).map(x=>{ const D=TESTS2[x.kind],info=D.res[x.top][lg],sc=x.scores||{}; const keys=D.keys.slice().sort((a,b)=>(sc[b]||0)-(sc[a]||0)); const mx=Math.max.apply(null,keys.map(k=>sc[k]||0))||1;
+    return `<div class="card t2c" style="--gr:${D.grad};margin-bottom:10px"><div class="row"><div class="ico">${D.emoji}</div><div><b>${esc(D[lg].title)}: ${esc(info[0])}</b><p>${esc(info[1])}</p></div></div><div class="list" style="margin-top:12px">${keys.map(k=>`<div><div class="row small"><span>${esc(D.res[k][lg][0])}</span><div class="sp"></div><span>${fa((sc[k]||0).toFixed(1))}٪</span></div><div class="bar" style="margin-top:4px"><i data-w="${((sc[k]||0)/mx*100).toFixed(0)}"></i></div></div>`).join('')}</div>
+    <details class="acc"><summary>🧠 تحلیل آزمون</summary><div class="accb">${x.an?sections(x.an):'<p style="padding:6px 2px">تحلیلی ذخیره نشده؛ آزمون را یک‌بار دیگر بده.</p>'}</div></details></div>`; }).join('');
+  setTimeout(()=>$$('#t2Res .bar>i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),80);
+}
+window.addEventListener('langchange',()=>{ const p=document.getElementById('p-exams'); if(p&&p.classList.contains('on')){ drawT2List(); t2Results(); } const d=document.getElementById('p-daily'); if(d&&d.classList.contains('on')) drawStreak(); });
+
+/* ====== استریک و یادآوری ====== */
+async function drawStreak(light){
+  const box=$('#dStreak'); if(!box) return;
+  const r=await api('streak_get',{today:todayStr()}); if(!r||r.streak==null) return;
+  const on=!!(r.remind&&r.remind.on),hh=(r.remind&&r.remind.h!=null)?r.remind.h:8;
+  const card=`<div class="stk${r.streak?'':' zero'}" id="stkCard"><div class="fl">🔥</div><div><b>${fa(r.streak)} روز پیاپی</b><p>${r.todayDone?'امروز انجام شد ✅':'امروز هم انجام بده تا استریک نشکند'} · بهترین رکورد ${fa(r.best)}</p></div></div>`;
+  if(light&&$('#rmSw')){ const c=$('#stkCard'); if(c) c.outerHTML=card; return; }
+  box.innerHTML=card+`<div class="card rmd"><div class="row"><div><b>☀️ یادآوری صبحگاهی در ربات</b><p>هر روز برنامه‌ی امروزت را در تلگرام برایت می‌فرستم</p></div><div class="sp"></div><div class="sw${on?' on':''}" id="rmSw" role="switch" aria-checked="${on}"></div></div><div class="row" style="margin-top:10px"><span class="small">ساعت یادآوری</span><div class="sp"></div><select id="rmH">${Array.from({length:19},(_,i)=>i+5).map(h=>`<option value="${h}"${h===hh?' selected':''}>${fa(String(h).padStart(2,'0'))}:۰۰</option>`).join('')}</select></div></div>`;
+}
+async function rmSave(){
+  const on=$('#rmSw').classList.contains('on'),h=+$('#rmH').value;
+  const r=await api('remind_set',{on,h,tzo:-new Date().getTimezoneOffset()});
+  toast(r&&r.ok?(on?'یادآوری فعال شد ✅':'یادآوری خاموش شد'):'ذخیره نشد؛ دوباره امتحان کن');
+}
+document.addEventListener('click',e=>{ const sw=e.target.closest('#rmSw'); if(!sw) return; sw.classList.toggle('on'); hap(); rmSave(); });
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='rmH') rmSave(); });
+async function drawHomeStreak(){
+  const el=$('#hStreak'); if(!el) return; const r=await api('streak_get',{today:todayStr()});
+  el.innerHTML=(r&&r.streak>0)?`<div class="stkh" data-go="daily"><span>🔥</span> ${fa(r.streak)} روز پیاپی</div>`:'';
+}
+
+/* ====== مربی هوشمند ====== */
+let COACH=false;
+const COACHQ=['برنامه‌ی این هفته‌ام را ارزیابی کن','کدام عادت را اول شروع کنم؟','چطور استریکم را حفظ کنم؟','با توجه به شخصیتم، چطور بهتر برنامه‌ریزی کنم؟'];
+function setCoach(on){
+  COACH=!!on; $$('#aiMode button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='coach')===COACH));
+  const q=$('#coachQ'); q.style.display=COACH?'':'none'; q.innerHTML=COACH?COACHQ.map(x=>`<button data-cq="1">${x}</button>`).join(''):'';
+  if(COACH&&!chat._cg){ chat._cg=1; const m=addMsg('سلام! من مربی هوشمند آرتمیس هستم 🧭 شخصیت و برنامه‌ی روزانه‌ات را می‌شناسم؛ هر چه برای رشد و برنامه‌ریزی می‌خواهی بپرس.','a'); m.setAttribute('data-ui','1'); }
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('#aiMode button'); if(m){ hap(); return setCoach(m.dataset.m==='coach'); }
+  const q=e.target.closest('#coachQ button'); if(q){ $('#cin').value=q.textContent; send(); }
+});
 /* ====== شروع ====== */
 (async()=>{
   await tgReady;
@@ -1525,7 +1652,8 @@ window.addEventListener('langchange',()=>{ const p=document.getElementById('p-ty
   let cached=''; try{ cached=localStorage.getItem('artemis_name')||''; }catch(_){}
   setHi(cached||((u&&u.first_name)||'دوست من'));
   const st=document.getElementById('stat'); if(st) st.textContent=tgNote;
-  loadResult();
+  loadResult(); drawHomeStreak();
+  try{ const g=new URLSearchParams(location.search).get('go'); if(g&&document.getElementById('p-'+g)) go(g); }catch(_){}
   const sp=getStartParam(); if(/^room_[A-Za-z0-9]{4,8}$/.test(sp)){ cRoom=sp.slice(5).toUpperCase(); go('compat'); }
   api('profile_get').then(r=>{ const P=(r&&r.profile)||{}; const n=[P.fn,P.ln].filter(Boolean).join(' ').trim(); if(n){ setHi(n); try{localStorage.setItem('artemis_name',n);}catch(_){} } else { try{localStorage.removeItem('artemis_name');}catch(_){} setHi((u&&u.first_name)||'دوست من'); } });
 })();
