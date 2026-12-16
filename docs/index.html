@@ -483,8 +483,10 @@ nav button[data-go=types].on::before{display:none}
 
 /* ===== جدید: آزمون‌ها، استریک، مربی ===== */
 .t2c{position:relative;overflow:hidden}
-.t2c::before{content:"";position:absolute;inset:0;background:var(--gr);opacity:.1;pointer-events:none}
-.t2c .ico{background:var(--gr)!important;animation:fl 4.5s ease-in-out infinite}
+.t2c .ico{background:var(--gr)!important}
+#t2List{display:contents}
+.t2i{margin-top:12px}.t2i summary{font-size:13px;padding:10px 12px}.t2i .accb{padding:2px 14px 14px;font-size:13px;line-height:1.9}
+.t2i .accb b{display:block;margin-top:8px}
 .stk{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:linear-gradient(120deg,rgba(249,115,22,.18),rgba(244,63,94,.16));border:1px solid rgba(249,115,22,.35);margin-bottom:12px;animation:tin .5s both}
 .stk .fl{font-size:34px;line-height:1;animation:flame 1.6s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 4px 10px rgba(249,115,22,.55))}
 .stk.zero .fl{filter:grayscale(1) opacity(.55);animation:none}
@@ -497,7 +499,7 @@ nav button[data-go=types].on::before{display:none}
 .rmd .sw.on{background:var(--g);border-color:transparent}.rmd .sw.on::after{transform:translateX(-20px)}
 [dir=ltr] .rmd .sw.on::after{transform:translateX(20px)}
 .rmd select{border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:10px;padding:6px 8px;font:inherit}
-.lite .stk,.lite .stkh,.lite .stk .fl,.lite .stkh span,.lite .t2c .ico{animation:none!important}
+.lite .stk,.lite .stkh,.lite .stk .fl,.lite .stkh span{animation:none!important}
 </style>
 </head>
 <body>
@@ -538,7 +540,7 @@ nav button[data-go=types].on::before{display:none}
         <div class="row" style="margin-top:12px"><span class="chip">حدود ۵ دقیقه</span><div class="sp"></div><button class="btn" id="stG">شروع</button></div></div>
       <div class="card"><div class="row"><div class="ico" style="background:var(--g2)">🧩</div><div><b>تست MBTI</b><p>تایپ شخصیتی ۱۶‌گانه با درصد هر بُعد (۳۲ سؤال)</p></div></div>
         <div class="row" style="margin-top:12px"><span class="chip">حدود ۱۰ دقیقه</span><div class="sp"></div><button class="btn pink" id="stM">شروع</button></div></div>
-      <div id="t2List" class="list" style="gap:12px"></div>
+      <div id="t2List"></div>
       <div class="card tile" data-go="types" style="text-align:start"><div class="row"><div class="ico" style="background:var(--g)">📚</div><div><b>انواع تایپ‌های شخصیتی</b><p>۱۶ تایپ MBTI و کهن‌الگوهای یونان با توضیح کامل</p></div></div></div>
           </div>
     <h2 id="t2H" style="display:none">نتیجه‌ی آزمون‌های دیگر</h2><div id="t2Res"></div>
@@ -1553,9 +1555,21 @@ const T2OPT=['کاملاً مخالفم','مخالفم','نظری ندارم','�
 function t2Load(){ return window.TESTS2?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='tests2.js?v=1'; sc.onload=res; sc.onerror=()=>rej(new Error('t2')); document.head.appendChild(sc); }); }
 const t2L=()=>(window.getLang&&getLang()==='fa')?'fa':'en';
 async function t2Init(){ try{ await t2Load(); }catch(_){ return; } drawT2List(); t2Results(); }
+const T2INFO={
+ e:['انیاگرام یکی از مدل‌های شناخته‌شده‌ی شخصیت‌شناسی است که آدم‌ها را در ۹ تیپ با انگیزه‌ها و ترس‌های اصلی متفاوت دسته‌بندی می‌کند؛ مثل «کمال‌گرا»، «یاورنده»، «موفقیت‌طلب» یا «ماجراجو».','تیپ اصلی تو نشان می‌دهد در عمق، چه چیزی تو را به حرکت درمی‌آورد و در استرس چه الگوهایی تکرار می‌کنی؛ برای شناخت خود، کار تیمی و رشد فردی مفید است.','هر جمله را بر اساس اینکه معمولاً چقدر شبیه توست از «کاملاً مخالفم» تا «کاملاً موافقم» انتخاب کن. جواب درست یا غلط وجود ندارد؛ صادقانه جواب بده، نه آن‌طور که دوست داری باشی.',8],
+ a:['سبک دلبستگی توضیح می‌دهد در رابطه‌های نزدیک (عاشقانه، دوستی، خانوادگی) چطور به دیگران نزدیک می‌شویم: ایمن، اضطرابی، اجتنابی یا ترکیبی از اضطرابی و اجتنابی (آشفته).','کمک می‌کند بفهمی چرا در رابطه‌ها دلواپس می‌شوی، فاصله می‌گیری یا اعتماد کردن برایت سخت است، و برای سالم‌تر کردن رابطه‌هایت قدم بعدی را بشناسی.','به رابطه‌های نزدیک خودت فکر کن و برای هر جمله میزان موافقت‌ات را انتخاب کن. این آزمون تشخیص روان‌شناختی نیست و فقط برای خودشناسی است.',3],
+ l:['«زبان‌های عشق» می‌گوید هر کس محبت را به یکی از پنج شکل بیشتر حس می‌کند: کلمات تحسین‌آمیز، زمان باکیفیت، هدیه، خدمت و کمک، یا لمس و نزدیکی.','با دانستن زبان عشق خودت و اطرافیانت می‌توانی محبتت را به شکلی نشان بدهی که طرف مقابل واقعاً حس کند؛ برای رابطه‌ی عاطفی، دوستی و خانواده کاربردی است.','برای هر جمله بگو چقدر با آنچه از محبت دیگران برایت مهم است هم‌خوانی دارد. بعد از آزمون می‌توانی نتیجه را برای دوستت بفرستی تا او هم امتحان کند.',5]};
+const T2INFO_EN={
+ e:['The Enneagram groups people into 9 types, each with a core motivation and fear, such as Perfectionist, Helper, Achiever or Adventurer.','Your main type shows what drives you at a deeper level and which patterns repeat under stress. Useful for self-knowledge, teamwork and personal growth.','Rate how much each sentence usually describes you, from "Strongly disagree" to "Strongly agree". There are no right or wrong answers; answer honestly, not as you wish to be.',8],
+ a:['Attachment style describes how we approach close relationships: secure, anxious, avoidant, or a mix of anxious and avoidant (fearful).','It helps you see why you worry, pull away or find trusting hard in relationships, and what to work on for healthier ones.','Think about your close relationships and rate how much each sentence fits. This is not a clinical diagnosis, only a tool for self-reflection.',3],
+ l:['Love languages say each person feels loved mostly through one of five ways: words of affirmation, quality time, gifts, acts of service, or physical touch.','Knowing yours and your loved ones\' languages lets you show care in a way the other person truly feels. Useful for romance, friendship and family.','Rate how much each sentence matches what matters to you when receiving care. Afterwards you can send the result to a friend so they can try it too.',5]};
+const T2LBL={fa:['ℹ️ این آزمون چیست؟','درباره‌ی آزمون','به چه دردی می‌خورد؟','چطور جواب بدهم؟','سؤال','حدود','دقیقه','شروع'],en:['ℹ️ What is this test?','About','What is it good for?','How to answer','questions','about','min','Start']};
 function drawT2List(){
   const el=$('#t2List'); if(!el||!window.TESTS2) return; const L=t2L();
-  el.innerHTML=Object.keys(TESTS2).map(id=>{ const D=TESTS2[id],o=D[L]; return `<div class="card t2c" style="--gr:${D.grad}"><div class="row"><div class="ico">${D.emoji}</div><div><b>${esc(o.title)}</b><p>${esc(o.sub)}</p></div></div><div class="row" style="margin-top:12px"><span class="chip">${esc(o.tag)}</span><div class="sp"></div><button class="btn" data-t2="${id}">شروع</button></div></div>`; }).join('');
+  const B=T2LBL[L];
+  el.innerHTML=Object.keys(TESTS2).map(id=>{ const D=TESTS2[id],o=D[L],n=D.items.length,I=(L==='fa'?T2INFO:T2INFO_EN)[id]; return `<div class="card t2c" style="--gr:${D.grad}"><div class="row"><div class="ico">${D.emoji}</div><div><b>${esc(o.title)}</b><p>${esc(o.sub)}</p></div></div>
+    <details class="acc t2i"><summary data-notr>${B[0]}</summary><div class="accb" data-notr><b>${B[1]}</b>${I[0]}<b>${B[2]}</b>${I[1]}<b>${B[3]}</b>${I[2]}</div></details>
+    <div class="row" style="margin-top:12px"><span class="chip" data-notr>${L==='fa'?fa(n)+' سؤال · حدود '+fa(I[3])+' دقیقه':n+' '+B[4]+' · '+B[5]+' '+I[3]+' '+B[6]}</span><div class="sp"></div><button class="btn" data-t2="${id}" data-notr>${B[7]}</button></div></div>`; }).join('');
 }
 document.addEventListener('click',async e=>{ const b=e.target.closest('[data-t2]'); if(!b) return; try{ await t2Load(); }catch(_){ return toast('بارگذاری سؤال‌ها ممکن نشد'); } hap(); t2Begin(b.dataset.t2); });
 function t2Begin(id){ T2={id,i:0,a:[],dir:'next'}; pageTest(true); t2Q(); }
